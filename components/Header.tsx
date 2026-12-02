@@ -34,6 +34,7 @@ export function Header() {
   }, [menu]);
 
   return (
+    <>
     <header
       style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-300 ${
@@ -85,28 +86,55 @@ export function Header() {
         </div>
       </div>
 
-      <div
-        id="mobile-menu"
-        hidden={!menu}
-        className="fixed inset-x-0 bottom-0 top-[var(--header-h)] overflow-y-auto bg-[var(--bg)] lg:hidden"
-      >
-        <nav aria-label="Mobile" className="wrap flex flex-col py-8">
-          {[...nav, { label: "Sell our sticks", href: "/#resell" }].map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              onClick={() => setMenu(false)}
-              className="display flex min-h-[64px] items-center border-b border-[var(--line)] text-[40px]"
-            >
-              {n.label}
-            </Link>
-          ))}
-          <Link href="/shop" onClick={() => setMenu(false)} className="btn btn-primary mt-8 w-full">
-            Shop drumsticks
-          </Link>
-        </nav>
-      </div>
     </header>
+
+      {/* phone menu: outside the header, whose backdrop blur would otherwise trap a fixed panel inside it */}
+      {menu && (
+        <div
+          id="mobile-menu"
+          className="fixed inset-x-0 bottom-0 z-[35] overflow-y-auto overscroll-contain bg-[var(--bg)] lg:hidden"
+          style={{ top: "calc(var(--header-h) + env(safe-area-inset-top, 0px))" }}
+        >
+          <nav aria-label="Mobile" className="wrap flex flex-col pb-10 pt-6">
+            <Link
+              href="/3d"
+              onClick={() => setMenu(false)}
+              className="menu-in group relative isolate mb-6 flex min-h-[148px] items-end overflow-hidden rounded-[var(--r)] border border-[var(--line-strong)] p-4"
+            >
+              <Image src="/media/img/3d-rimshot.webp" alt="" fill sizes="100vw" className="-z-10 object-cover object-[70%_50%]" />
+              <span className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
+              <span className="flex w-full items-end justify-between gap-3">
+                <span>
+                  <span className="label block !text-[11px] !text-[var(--hickory)]">New</span>
+                  <span className="display mt-1 block text-[34px] leading-none">3D Experience</span>
+                  <span className="mt-1 block text-[14px] text-[var(--ink-2)]">Watch the 5A get made and played</span>
+                </span>
+                <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--ink)] text-[#0b0b0b]">
+                  →
+                </span>
+              </span>
+            </Link>
+            {[...nav.filter((n) => n.href !== "/3d"), { label: "Sell our sticks", href: "/#resell" }].map((n, i) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                onClick={() => setMenu(false)}
+                className="menu-in display flex min-h-[60px] items-center justify-between border-b border-[var(--line)] text-[34px]"
+                style={{ animationDelay: `${60 + i * 40}ms` }}
+              >
+                {n.label}
+                <span aria-hidden="true" className="text-[20px] text-[var(--muted)]">
+                  →
+                </span>
+              </Link>
+            ))}
+            <Link href="/shop" onClick={() => setMenu(false)} className="menu-in btn btn-primary mt-8 w-full" style={{ animationDelay: "320ms" }}>
+              Shop drumsticks
+            </Link>
+          </nav>
+        </div>
+      )}
+    </>
   );
 }
 

@@ -454,7 +454,11 @@
     animation-duration: 0.5s;
   }
 
-  /* ---------- 3D page: loader, hit stamp ---------- */
+  .menu-in {
+  animation: rise 0.5s var(--ease) both;
+}
+
+/* ---------- 3D page: loader, hit stamp ---------- */
 @keyframes draw {
   to {
     stroke-dashoffset: 0;

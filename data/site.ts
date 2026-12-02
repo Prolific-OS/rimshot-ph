@@ -122,7 +122,7 @@ export const nav = [
   { label: "Drumsticks", href: "/shop" },
   { label: "Sizes", href: "/#sizes" },
   { label: "How they're made", href: "/#made" },
-  { label: "In 3D", href: "/3d" },
+  { label: "3D Experience", href: "/3d" },
   { label: "Artists", href: "/#artists" },
   { label: "Stores", href: "/#stores" },
 ];
