@@ -11,10 +11,20 @@ export const socials = [
   { label: "Instagram", href: "https://www.instagram.com/rimshotph" },
   { label: "TikTok", href: "https://www.tiktok.com/@rimshotph" },
   { label: "YouTube", href: "https://www.youtube.com/@rimshotdrumsticks4930" },
-  { label: "Shopee", href: "https://shopee.ph/rimshotph" },
 ];
 
-export const marketplaces = [
+/** Rimshot's own shops on other marketplaces. Shopee is the published shop.
+ *  TikTok Shop opens the official @rimshotph account. Lazada is the brand
+ *  catalog Lazada lists for Rimshot Drumsticks (brand id 225166). */
+export interface Marketplace {
+  name: string;
+  href: string;
+  handle?: string;
+  fact?: string;
+  icon: string;
+}
+
+export const marketplaces: Marketplace[] = [
   {
     name: "Shopee",
     href: "https://shopee.ph/rimshotph",
@@ -23,11 +33,15 @@ export const marketplaces = [
     icon: "/brand/shopee.svg",
   },
   {
-    name: "TikTok",
+    name: "TikTok Shop",
     href: "https://www.tiktok.com/@rimshotph",
     handle: "@rimshotph",
-    fact: "16.1K followers, 357.9K likes",
     icon: "/brand/tiktok.svg",
+  },
+  {
+    name: "Lazada",
+    href: "https://www.lazada.com.ph/Rimshot-Drumsticks-225166/?type=brand",
+    icon: "/brand/lazada.svg",
   },
 ];
 

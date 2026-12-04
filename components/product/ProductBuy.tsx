@@ -7,7 +7,7 @@ import { AddToCart } from "@/components/cart/AddToCart";
 import { StickProfile } from "@/components/StickProfile";
 import { FREE_SHIPPING_CENTS, peso } from "@/lib/money";
 import { MAX_QTY } from "@/lib/cart";
-import { storeCount } from "@/data/site";
+import { marketplaces, storeCount } from "@/data/site";
 
 export function ProductBuy({ product: p }: { product: Product }) {
   const [vid, setVid] = useState(p.variants[0].id);
@@ -141,10 +141,15 @@ export function ProductBuy({ product: p }: { product: Product }) {
         {p.shopee && (
           <p className="mt-8 text-[15px] text-[var(--muted)]">
             Also sold on{" "}
-            <a href="https://shopee.ph/rimshotph" target="_blank" rel="noreferrer" className="ul text-[var(--ink)]">
-              Shopee
-            </a>{" "}
-            and in {storeCount} music stores.
+            {marketplaces.map((m, i) => (
+              <span key={m.name}>
+                {i > 0 ? (i === marketplaces.length - 1 ? " and " : ", ") : null}
+                <a href={m.href} target="_blank" rel="noreferrer" className="ul text-[var(--ink)]">
+                  {m.name}
+                </a>
+              </span>
+            ))}
+            , and in {storeCount} music stores.
           </p>
         )}
       </div>
