@@ -2,7 +2,9 @@
 
 Storefront UI for Rimshot Drumsticks ("The Philippines' No.1 drumstick brand").
 Front end only: the cart, checkout and catalog will come from **open_carts**
-(`~/Documents/open_cart`) once the Rimshot store is set up there.
+once the Rimshot store is set up there.
+
+Live: https://rimshot-ph.vercel.app
 
 ```bash
 npm install
