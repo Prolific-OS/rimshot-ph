@@ -9,8 +9,44 @@ import { FREE_SHIPPING_CENTS, peso } from "@/lib/money";
 import { MAX_QTY } from "@/lib/cart";
 import { marketplaces, storeCount } from "@/data/site";
 
+export type DescriptionBlock = { type: "p"; text: string } | { type: "ul"; items: string[] };
+
+/** The lines the store repeats on almost every item: the brand sign-off, the size lineup, and the shipping note. */
+export function isRepeatedStoreLine(line: string): boolean {
+  return (
+    /^Manufactured by Rimshot/i.test(line) ||
+    /^For your reference, our complete line-up/i.test(line) ||
+    /^NOTE: To help save the environment/i.test(line) ||
+    /^The Philippines' NO\.1 drumstick brand$/i.test(line) ||
+    /^Made by the Philippines' NO\.1/i.test(line) ||
+    /^7A - /.test(line)
+  );
+}
+
+/** The selling lines stay open. The repeated lineup and shipping note fold away. */
+export function splitStoreCopy(text: string): { open: DescriptionBlock[]; tail: DescriptionBlock[] } {
+  const open: DescriptionBlock[] = [];
+  const tail: DescriptionBlock[] = [];
+  for (const block of descriptionBlocks(text)) {
+    if (block.type === "p" && isRepeatedStoreLine(block.text)) tail.push(block);
+    else open.push(block);
+  }
+  return { open, tail };
+}
+
+/** One line for a sizing page: the written use, or the store's first sentence. */
+export function sellingLine(product: { uses?: string; description: string }): string {
+  if (product.uses) return product.uses;
+  const first = product.description
+    .split("\n")
+    .map((s) => s.trim())
+    .find((s) => s && !s.startsWith("•") && !isRepeatedStoreLine(s));
+  if (!first) return "";
+  return first.split(/(?<=[.!])\s/)[0];
+}
+
 /** Store copy, one block per line. A line that starts with • is a bullet. */
-export function descriptionBlocks(text: string): Array<{ type: "p"; text: string } | { type: "ul"; items: string[] }> {
+export function descriptionBlocks(text: string): DescriptionBlock[] {
   const blocks: Array<{ type: "p"; text: string } | { type: "ul"; items: string[] }> = [];
   let bullets: string[] = [];
   const flush = () => {
@@ -36,19 +72,34 @@ export function descriptionBlocks(text: string): Array<{ type: "p"; text: string
   return blocks;
 }
 
+function CopyBlocks({ blocks }: { blocks: DescriptionBlock[] }) {
+  return blocks.map((block, i) =>
+    block.type === "p" ? (
+      <p key={i}>{block.text}</p>
+    ) : (
+      <ul key={i} className="list-disc space-y-1 pl-5">
+        {block.items.map((item, n) => (
+          <li key={n}>{item}</li>
+        ))}
+      </ul>
+    ),
+  );
+}
+
 function StoreDescription({ text }: { text: string }) {
+  const { open, tail } = splitStoreCopy(text);
   return (
-    <div className="mt-8 max-w-[38em] space-y-3 text-[17px] leading-relaxed text-[var(--ink-2)]">
-      {descriptionBlocks(text).map((block, i) =>
-        block.type === "p" ? (
-          <p key={i}>{block.text}</p>
-        ) : (
-          <ul key={i} className="list-disc space-y-1 pl-5">
-            {block.items.map((item, n) => (
-              <li key={n}>{item}</li>
-            ))}
-          </ul>
-        ),
+    <div className="mt-8 max-w-[38em] text-[17px] leading-relaxed text-[var(--ink-2)]">
+      <div className="space-y-3">
+        <CopyBlocks blocks={open} />
+      </div>
+      {tail.length > 0 && (
+        <details className="mt-6 border-t border-[var(--line)] pt-4">
+          <summary className="cursor-pointer text-[15px] font-medium text-[var(--ink)]">Shipping and the full lineup</summary>
+          <div className="mt-4 space-y-3 text-[15px] text-[var(--muted)]">
+            <CopyBlocks blocks={tail} />
+          </div>
+        </details>
       )}
     </div>
   );

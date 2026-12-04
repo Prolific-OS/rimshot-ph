@@ -6,7 +6,7 @@ import { peso } from "@/lib/money";
 import { profile, radiusAt, PROFILE_POINTS } from "@/lib/stick";
 import { products } from "@/data/catalog";
 import { marketplaces, socials } from "@/data/site";
-import { descriptionBlocks } from "@/components/product/ProductBuy";
+import { descriptionBlocks, splitStoreCopy } from "@/components/product/ProductBuy";
 
 const line: Omit<CartLine, "qty"> = {
   variantId: "5a--5a-wood-tip",
@@ -153,5 +153,21 @@ describe("catalog", () => {
       type: "ul",
       items: ["Short taper", "Barrel tip", 'Diameter - 0.595" | Length - 16" | Weight - 55g'],
     });
+  });
+
+  it("keeps each product's selling lines open and folds the repeated lineup and shipping note", () => {
+    const fiveB = products.find((p) => p.slug === "5b-rimshot-drumsticks-hickory")!;
+    const { open, tail } = splitStoreCopy(fiveB.description);
+    const openText = open.flatMap((b) => (b.type === "p" ? [b.text] : b.items)).join("\n");
+    const tailText = tail.flatMap((b) => (b.type === "p" ? [b.text] : b.items)).join("\n");
+    expect(openText).toContain("Moderately heavy and mostly used on loud genres.");
+    expect(openText).toContain("All-around Oval tips");
+    expect(openText).not.toContain("bubble wrap");
+    expect(tailText).toContain("complete line-up");
+    expect(tailText).toContain("7A - 3A - 5A - 5B");
+    expect(tailText).toContain("do not use bubble wrap");
+    const psalm = splitStoreCopy(products.find((p) => p.slug === "psalm")!.description);
+    expect(psalm.tail).toEqual([]);
+    expect(psalm.open.map((b) => (b.type === "p" ? b.text : ""))).toContain('Psalm 100:1');
   });
 });

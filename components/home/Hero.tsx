@@ -38,7 +38,11 @@ export function Hero() {
             <br />
             drumstick brand
           </h1>
-          <div className="e4 mt-8">
+          <p className="e3 mt-5 text-[18px] text-[var(--ink-2)]">Hickory pairs from ₱650</p>
+          <div className="e4 mt-8 flex flex-wrap items-center gap-3">
+            <Link href="/shop" className="btn btn-primary">
+              Shop drumsticks
+            </Link>
             <Link
               href="/#stores"
               className="btn btn-ghost !normal-case !tracking-normal !text-[17px] !font-medium"

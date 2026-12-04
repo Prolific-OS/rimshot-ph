@@ -8,6 +8,7 @@ import { CollectionCard } from "@/components/home/CollectionCard";
 import { AddToCart } from "@/components/cart/AddToCart";
 import type { DrawnSpec, ResolvedBrand, ResolvedMode, ResolvedSection, ResolvedStep } from "@/lib/brands";
 import { peso } from "@/lib/money";
+import { sellingLine } from "@/components/product/ProductBuy";
 
 const MIN_G = 45;
 const MAX_G = 85;
@@ -183,7 +184,6 @@ function SpecPanel({
           {section.itemLabel && <p className="label !text-[var(--hickory)]">{section.itemLabel}</p>}
           <p className="display text-[clamp(40px,4vw,64px)]">{mode.label}</p>
           {step.product.uses && <p className="text-[19px] leading-snug text-[var(--ink-2)]">{step.product.uses}</p>}
-          {section.itemLabel && <p className="text-[17px] leading-relaxed text-[var(--ink-2)]">{step.product.description}</p>}
           {longer && (
             <p className="text-[15px] text-[var(--muted)]">
               {mode.label} is the extended length, {spec.length}″.
@@ -216,7 +216,9 @@ function PlainPanel({ section, step, mode }: { section: ResolvedSection; step: R
         {section.itemLabel && <p className="label !text-[var(--hickory)]">{section.itemLabel}</p>}
         {step.product.wood && <p className="label">{step.product.wood}</p>}
         <p className="display text-[clamp(44px,5vw,76px)]">{mode.label}</p>
-        <p className="text-[18px] leading-relaxed text-[var(--ink-2)]">{step.product.description}</p>
+        {sellingLine(step.product) && (
+          <p className="text-[18px] leading-snug text-[var(--ink-2)]">{sellingLine(step.product)}</p>
+        )}
         <Buy step={step} mode={mode} detailsLabel={step.product.name} />
       </div>
     </div>
