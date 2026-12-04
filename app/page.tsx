@@ -123,7 +123,7 @@ export default function Home() {
               The 5A, built and played in 3D
             </h2>
             <p className="lede mt-5">
-              Scroll a hickory blank through the lathe, the laser and the lacquer, then play a rimshot on the snare.
+              Scroll a hickory blank through the lathe, the pad print and the lacquer, then play a rimshot on the snare.
               Built from the real 0.580″ by 16″ spec.
             </p>
             <Link href="/3d" className="btn btn-primary mt-8">

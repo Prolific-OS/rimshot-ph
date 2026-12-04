@@ -4,8 +4,8 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { profile, radiusAt, type StickSpec } from "@/lib/stick";
-import { IMPACT_P, poseBlend, smooth, stage } from "@/lib/timeline";
+import { profile, type StickSpec } from "@/lib/stick";
+import { IMPACT_P, inkOnWood, padPose, poseBlend, smooth, stage } from "@/lib/timeline";
 import { playRimshot } from "@/lib/rimshot-sound";
 
 /* ------------------------------------------------------------------ */
@@ -15,6 +15,9 @@ const K = 0.1;
 const SPEC: StickSpec = { diameter: 0.58, length: 16, tip: "oval", taper: "medium" };
 const L = SPEC.length * K;
 const RADIAL = 72;
+/** where the Rimshot word sits along the stick: 0 at the butt, 1 at the tip */
+const MARK_U = 0.38;
+const MARK_X = MARK_U * L - L / 2;
 const BLANK_HALF = 0.37 * K; // a 0.74″ square blank
 
 const DRUM_R = 0.7; // 14″ snare
@@ -40,7 +43,7 @@ const POSES: Pose[] = [
   { cam: V(0.05, 0.14, 2.45), target: V(0, 0, 0), shift: 1, r: 0.78 },
   { cam: V(0.2, 0.3, 2.0), target: V(0, 0, 0), shift: 1, r: 0.85 },
   { cam: V(0.95, 0.42, 1.25), target: V(-0.12, -0.05, 0), shift: 1, r: 0.74 },
-  { cam: V(0.5, 0.62, 0.78), target: V(-0.2, 0.0, 0), shift: 1, r: 0.5 },
+  { cam: V(0.4, 0.98, 0.86), target: V(-0.14, 0.03, 0.02), shift: 1, r: 0.6 },
   { cam: V(0.0, 0.16, 2.0), target: V(0, -0.04, 0), shift: 1, r: 0.86 },
   { cam: V(2.0, 1.45, 2.4), target: V(-0.25, 0.08, 0), shift: 0.85, r: 1.28 },
   { cam: V(0.0, 4.9, 0.0001), target: V(0, HEAD_Y, 0), shift: 0.8, r: 1.02, stackY: 0.26, stackFit: 0.72 },
@@ -152,6 +155,101 @@ function drawEngraving(ctx: CanvasRenderingContext2D, w: number, h: number, fami
   ctx.restore();
 }
 
+/** the same mark, drawn in normal proportions for the plate and the pad */
+function drawLogo(ctx: CanvasRenderingContext2D, w: number, h: number, family: string) {
+  const ink = "rgba(48,28,12,0.95)";
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = ink;
+  ctx.lineCap = "butt";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.font = `500 ${Math.round(h * 0.15)}px ${family}`;
+  ctx.fillText("HIGH GRADE HICKORY  ·  5A", w * 0.04, h * 0.2);
+
+  const size = Math.round(h * 0.4);
+  ctx.font = `600 ${size}px ${family}`;
+  const left = w * 0.04;
+  const y = h * 0.64;
+  const word = "RIMSH";
+  ctx.fillText(word, left, y);
+  const gap = size * 0.16;
+  const r = size * 0.34;
+  const ox = left + ctx.measureText(word).width + gap + r;
+  ctx.lineWidth = Math.max(2, size * 0.07);
+  ctx.beginPath();
+  ctx.arc(ox, y, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(ox, y, r * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+  const arm = r * 1.45;
+  const hole = r * 0.46;
+  ctx.beginPath();
+  ctx.moveTo(ox - arm, y);
+  ctx.lineTo(ox - hole, y);
+  ctx.moveTo(ox + hole, y);
+  ctx.lineTo(ox + arm, y);
+  ctx.moveTo(ox, y - arm);
+  ctx.lineTo(ox, y - hole);
+  ctx.moveTo(ox, y + arm);
+  ctx.lineTo(ox, y + hole);
+  ctx.stroke();
+  const tX = ox + r + gap;
+  ctx.fillText("T", tX, y);
+  const tW = ctx.measureText("T").width;
+  ctx.font = `700 ${size}px ${family}`;
+  ctx.fillText("5A", tX + tW + gap * 1.4, y);
+}
+
+function markTexture(family: string) {
+  const tex = canvasTexture((ctx, w, h) => drawLogo(ctx, w, h, family), 768, 256);
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/** the logo alone, large enough to read on the face of the silicone pad */
+function drawPadFace(ctx: CanvasRenderingContext2D, w: number, h: number, family: string) {
+  ctx.clearRect(0, 0, w, h);
+  const ink = "rgba(36,22,10,0.96)";
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = ink;
+  ctx.lineCap = "butt";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  const size = Math.round(h * 0.58);
+  ctx.font = `600 ${size}px ${family}`;
+  const word = "RIMSH";
+  const y = h * 0.52;
+  const gap = size * 0.14;
+  const r = size * 0.36;
+  const wordW = ctx.measureText(word).width;
+  const tW = ctx.measureText("T").width;
+  let x = (w - (wordW + gap + r * 2 + gap + tW)) / 2;
+  ctx.fillText(word, x, y);
+  x += wordW + gap + r;
+  ctx.lineWidth = Math.max(3, size * 0.09);
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+  const arm = r * 1.35;
+  const hole = r * 0.48;
+  ctx.beginPath();
+  ctx.moveTo(x - arm, y);
+  ctx.lineTo(x - hole, y);
+  ctx.moveTo(x + hole, y);
+  ctx.lineTo(x + arm, y);
+  ctx.moveTo(x, y - arm);
+  ctx.lineTo(x, y - hole);
+  ctx.moveTo(x, y + arm);
+  ctx.lineTo(x, y + hole);
+  ctx.stroke();
+  ctx.fillText("T", x + r + gap, y);
+}
+
 function canvasTexture(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void, w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = w;
@@ -211,9 +309,9 @@ class Stick {
   private turnedNrm: Float32Array;
   private blankNrm: Float32Array;
   private lastTurned = -1;
-  readonly uniforms = { uEngraved: { value: null as THREE.Texture | null }, uReveal: { value: 0 }, uBurn: { value: 0 } };
+  readonly uniforms = { uMarked: { value: null as THREE.Texture | null }, uInk: { value: 0 } };
 
-  constructor(wood: THREE.Texture, engraved: THREE.Texture) {
+  constructor(wood: THREE.Texture, marked: THREE.Texture) {
     const prof = profile(SPEC);
     const rows = prof.length;
     const count = rows * (RADIAL + 1);
@@ -276,29 +374,20 @@ class Stick {
       sheen: 0.2,
       sheenColor: new THREE.Color("#ffd9a8"),
     });
-    this.uniforms.uEngraved.value = engraved;
+    this.uniforms.uMarked.value = marked;
     this.material.onBeforeCompile = (shader) => {
-      shader.uniforms.uEngraved = this.uniforms.uEngraved;
-      shader.uniforms.uReveal = this.uniforms.uReveal;
-      shader.uniforms.uBurn = this.uniforms.uBurn;
+      shader.uniforms.uMarked = this.uniforms.uMarked;
+      shader.uniforms.uInk = this.uniforms.uInk;
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform sampler2D uEngraved;\nuniform float uReveal;\nuniform float uBurn;")
+        .replace("#include <common>", "#include <common>\nuniform sampler2D uMarked;\nuniform float uInk;")
         .replace(
           "#include <map_fragment>",
-          `float burnGlow = 0.0;
-          #ifdef USE_MAP
+          `#ifdef USE_MAP
             vec4 sampledDiffuseColor = texture2D( map, vMapUv );
-            vec4 engr = texture2D( uEngraved, vMapUv );
-            // engraved pixels glow where the beam is burning them right now
-            float burnMask = clamp( ( dot( sampledDiffuseColor.rgb, vec3( 0.333 ) ) - dot( engr.rgb, vec3( 0.333 ) ) ) * 5.0, 0.0, 1.0 );
-            burnGlow = burnMask * smoothstep( 0.009, 0.0, abs( vMapUv.x - uReveal ) ) * uBurn;
-            sampledDiffuseColor = mix( sampledDiffuseColor, engr, step( vMapUv.x, uReveal ) );
+            vec4 marked = texture2D( uMarked, vMapUv );
+            sampledDiffuseColor = mix( sampledDiffuseColor, marked, uInk );
             diffuseColor *= sampledDiffuseColor;
           #endif`,
-        )
-        .replace(
-          "#include <emissivemap_fragment>",
-          "#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3( 2.4, 0.75, 0.18 ) * burnGlow;",
         );
     };
 
@@ -340,20 +429,16 @@ class Stick {
     nrm.needsUpdate = true;
   }
 
-  setFinish(engraved: number, lacquer: number) {
-    this.uniforms.uReveal.value = engraved <= 0 ? 0 : 0.17 + engraved * 0.47;
+  setFinish(ink: number, lacquer: number) {
+    this.uniforms.uInk.value = ink;
     this.material.clearcoat = lacquer;
     this.material.roughness = 0.72 - 0.28 * lacquer;
     this.material.color.setRGB(1, 1 - 0.06 * lacquer, 1 - 0.14 * lacquer);
   }
-
-  revealX() {
-    return this.uniforms.uReveal.value * L - L / 2;
-  }
 }
 
 /* ------------------------------------------------------------------ */
-/* particles: sawdust from the lathe, sparks from the laser            */
+/* particles: sawdust from the lathe, chips of light off the rimshot   */
 /* ------------------------------------------------------------------ */
 
 class Particles {
@@ -455,12 +540,17 @@ export class RimshotScene {
   private spikes: THREE.Mesh[] = [];
   private shock: THREE.Mesh;
   private flash = new THREE.PointLight("#fff4e0", 0, 2.5, 2);
-  private laser = new THREE.Group();
-  private laserHead = new THREE.Group();
-  private burnLight = new THREE.PointLight("#ff9a4a", 0, 0.6, 2);
-  private smoke = new Particles(420, { size: 0.16, gravity: 0.1, opacity: 0.09, soft: true });
-  private laserBeam: THREE.Mesh;
-  private laserGlow: THREE.Sprite;
+  /** pad printer: plate, ink cup, and a silicone pad on a travelling head */
+  private printer = new THREE.Group();
+  private printCarriage = new THREE.Group();
+  private printPad = new THREE.Group();
+  private printArm!: THREE.Mesh;
+  private printShuttle!: THREE.Mesh;
+  private inkCup = new THREE.Group();
+  private padMark!: THREE.MeshBasicMaterial;
+  private readonly plateAt = new THREE.Vector3(MARK_X + 0.42, 0, 0.2);
+  private readonly stampAt = new THREE.Vector3(MARK_X, 0, 0);
+  private readonly bridgeZ = -0.36;
   private dust = new Particles(1400);
   private backdrop: THREE.Texture | null = null;
   private kick = 0;
@@ -517,7 +607,7 @@ export class RimshotScene {
 
     const family = getComputedStyle(document.documentElement).getPropertyValue("--font-barlow-condensed").trim() || "sans-serif";
     const wood = canvasTexture((c, w, h) => drawWood(c, w, h, opts.wood), 2048, 512);
-    const engraved = canvasTexture(
+    const marked = canvasTexture(
       (ctx, w, h) => {
         drawWood(ctx, w, h, opts.wood);
         drawEngraving(ctx, w, h, family);
@@ -525,8 +615,8 @@ export class RimshotScene {
       2048,
       512,
     );
-    this.a = new Stick(wood, engraved);
-    this.b = new Stick(wood, engraved);
+    this.a = new Stick(wood, marked);
+    this.b = new Stick(wood, marked);
     this.scene.add(this.a.pose, this.b.pose);
     this.buildLathe();
 
@@ -544,18 +634,10 @@ export class RimshotScene {
     this.drum.add(this.flash);
     this.flash.position.set(0.05, HEAD_Y + 0.15, 0.05);
 
-    // laser engraver: honeycomb bed, plywood jig, gantry and a moving head
-    const beamMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(14, 2.2, 1.1), toneMapped: false });
-    this.laserBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.0014, 0.0014, 1, 8, 1, true), beamMat);
-    this.laserGlow = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: glowTexture("rgba(255,170,90,1)"), color: new THREE.Color(4.5, 2, 0.9), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
-    );
-    this.laserGlow.scale.setScalar(0.05);
-    this.laserHead.add(this.laserBeam, this.laserGlow, this.burnLight);
-    this.buildEngraver();
-    this.scene.add(this.dust.points, this.smoke.points);
+    this.buildPrinter(family);
+    this.scene.add(this.dust.points);
 
-    // bloom only catches the laser, sparks and the hit flash
+    // bloom catches the hit flash
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.6, 0.45, 2.6);
@@ -714,35 +796,19 @@ export class RimshotScene {
     this.scene.add(this.drum);
   }
 
-  private buildEngraver() {
-    const alu = new THREE.MeshStandardMaterial({ color: "#b8bcc1", metalness: 0.65, roughness: 0.42, envMapIntensity: 0.8 });
-    const dark = new THREE.MeshStandardMaterial({ color: "#1d1f22", metalness: 0.5, roughness: 0.5 });
-    const ply = new THREE.MeshStandardMaterial({ color: "#c7a57a", roughness: 0.85 });
-    const yellow = new THREE.MeshStandardMaterial({ color: "#f2c230", metalness: 0.2, roughness: 0.45 });
-    const honey = canvasTexture(
-      (ctx, w, h) => {
-        ctx.fillStyle = "#26282b";
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = "#4a4d52";
-        ctx.lineWidth = 2;
-        const r = 9;
-        for (let y = 0, row = 0; y < h + r; y += r * 1.5, row++) {
-          for (let x = row % 2 ? r * 0.87 : 0; x < w + r; x += r * 1.73) {
-            ctx.beginPath();
-            for (let i = 0; i < 6; i++) {
-              const ang = (Math.PI / 3) * i + Math.PI / 6;
-              ctx.lineTo(x + Math.cos(ang) * r, y + Math.sin(ang) * r);
-            }
-            ctx.closePath();
-            ctx.stroke();
-          }
-        }
-      },
-      512,
-      256,
-    );
-    honey.wrapS = honey.wrapT = THREE.RepeatWrapping;
-    honey.repeat.set(3, 1.2);
+  /** closed-cup pad printer: the head rides a bridge and stamps the logo */
+  private buildPrinter(family: string) {
+    const alu = new THREE.MeshStandardMaterial({ color: "#c5c8cc", metalness: 0.72, roughness: 0.36, envMapIntensity: 0.75 });
+    const dark = new THREE.MeshStandardMaterial({ color: "#1c1e22", metalness: 0.55, roughness: 0.46 });
+    const steel = new THREE.MeshStandardMaterial({ color: "#d7dbe0", metalness: 0.86, roughness: 0.28, envMapIntensity: 0.85 });
+    const silicone = new THREE.MeshPhysicalMaterial({
+      color: "#7d8894",
+      roughness: 0.78,
+      metalness: 0,
+      clearcoat: 0.08,
+      clearcoatRoughness: 0.55,
+    });
+    const ink = new THREE.MeshStandardMaterial({ color: "#24180f", roughness: 0.62, metalness: 0.02 });
     const add = (parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
       const m = new THREE.Mesh(geo, mat);
       m.position.set(x, y, z);
@@ -751,27 +817,70 @@ export class RimshotScene {
       parent.add(m);
       return m;
     };
-    const span = L + 0.62;
-    // honeycomb bed and the plywood jig the stick lies in
-    add(this.laser, new THREE.BoxGeometry(span, 0.025, 0.56), new THREE.MeshStandardMaterial({ map: honey, metalness: 0.6, roughness: 0.55 }), 0, -0.07, 0);
-    add(this.laser, new THREE.BoxGeometry(L + 0.12, 0.028, 0.12), ply, 0, -0.044, 0);
-    // gantry: two side rails, a crossbar behind the stick
-    for (const sx of [-1, 1]) {
-      add(this.laser, new THREE.BoxGeometry(0.045, 0.045, 0.56), alu, sx * (span / 2 - 0.02), 0.2, 0);
-      add(this.laser, new THREE.BoxGeometry(0.045, 0.27, 0.045), dark, sx * (span / 2 - 0.02), 0.055, -0.25);
-      add(this.laser, new THREE.BoxGeometry(0.045, 0.27, 0.045), dark, sx * (span / 2 - 0.02), 0.055, 0.25);
-    }
-    add(this.laser, new THREE.BoxGeometry(span, 0.05, 0.055), alu, 0, 0.2, -0.13);
-    // the head rides the crossbar and reaches over the stick
-    add(this.laserHead, new THREE.BoxGeometry(0.1, 0.075, 0.075), dark, 0, 0.2, -0.13);
-    add(this.laserHead, new THREE.BoxGeometry(0.05, 0.03, 0.12), alu, 0, 0.2, -0.065);
-    add(this.laserHead, new THREE.BoxGeometry(0.07, 0.085, 0.07), yellow, 0, 0.16, 0);
-    const nozzle = add(this.laserHead, new THREE.ConeGeometry(0.02, 0.05, 24), alu, 0, 0.093, 0);
-    nozzle.rotation.x = Math.PI;
-    this.laser.add(this.laserHead);
-    this.burnLight.position.set(0, 0.05, 0.02);
-    this.a.pose.add(this.laser);
-    this.laser.visible = false;
+
+    const bridgeX = (this.plateAt.x + this.stampAt.x) / 2;
+    // table, and two rests under the stick
+    add(this.printer, new THREE.BoxGeometry(1.25, 0.02, 0.78), dark, bridgeX, -0.09, -0.04);
+    add(this.printer, new THREE.BoxGeometry(0.07, 0.028, 0.06), dark, MARK_X - 0.42, -0.04, 0);
+    add(this.printer, new THREE.BoxGeometry(0.07, 0.028, 0.06), dark, MARK_X + 0.42, -0.04, 0);
+
+    // etched plate, beside the logo and toward the camera
+    const plate = new THREE.Group();
+    plate.position.copy(this.plateAt);
+    plate.position.y = -0.02;
+    this.printer.add(plate);
+    add(plate, new THREE.BoxGeometry(0.52, 0.014, 0.18), steel, 0, 0, 0);
+    const etchingMat = new THREE.MeshBasicMaterial({ map: markTexture(family), transparent: true, depthWrite: false, opacity: 0.92 });
+    const etching = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.13), etchingMat);
+    etching.rotation.x = -Math.PI / 2;
+    etching.position.y = 0.008;
+    etching.renderOrder = 2;
+    plate.add(etching);
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 10, 28), alu);
+    ring.rotation.x = Math.PI / 2;
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(0.04, 24), ink);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = -0.001;
+    this.inkCup.add(ring, pool);
+    this.inkCup.position.set(-0.16, 0.02, 0);
+    plate.add(this.inkCup);
+
+    // bridge behind the work, two posts
+    add(this.printer, new THREE.BoxGeometry(0.05, 0.44, 0.05), dark, this.stampAt.x - 0.16, 0.12, this.bridgeZ);
+    add(this.printer, new THREE.BoxGeometry(0.05, 0.44, 0.05), dark, this.plateAt.x + 0.2, 0.12, this.bridgeZ);
+    add(this.printer, new THREE.BoxGeometry(this.plateAt.x - this.stampAt.x + 0.48, 0.045, 0.05), alu, bridgeX + 0.02, 0.34, this.bridgeZ);
+
+    this.printer.add(this.printCarriage);
+    this.printShuttle = add(this.printCarriage, new THREE.BoxGeometry(0.12, 0.055, 0.07), dark, 0, 0.34, 0);
+    this.printArm = add(this.printCarriage, new THREE.BoxGeometry(0.04, 0.035, 1), alu, 0, 0.31, 0);
+    add(this.printCarriage, new THREE.CylinderGeometry(0.012, 0.012, 0.3, 12), dark, 0, 0.17, -0.05);
+
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 32, 24), silicone);
+    blob.scale.set(2.05, 0.78, 1.28);
+    blob.position.y = 0.039;
+    blob.castShadow = true;
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.026, 0.045, 16), dark);
+    neck.position.y = 0.086;
+    this.printPad.add(blob, neck);
+
+    const padTex = canvasTexture((ctx, w, h) => drawPadFace(ctx, w, h, family), 640, 200);
+    this.padMark = new THREE.MeshBasicMaterial({ map: padTex, transparent: true, depthWrite: false, opacity: 0 });
+    // the camera looks down on the pad, so the carried logo sits on its top face
+    const carried = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.048), this.padMark);
+    carried.rotation.x = -Math.PI / 2;
+    carried.position.y = 0.08;
+    carried.renderOrder = 3;
+    const under = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.048), this.padMark);
+    under.rotation.x = Math.PI / 2;
+    under.position.y = 0.002;
+    under.renderOrder = 3;
+    this.printPad.add(carried, under);
+    this.printPad.position.set(0, 0.18, 0);
+    this.printCarriage.add(this.printPad);
+
+    this.a.pose.add(this.printer);
+    this.printer.visible = false;
   }
 
   private buildLathe() {
@@ -983,8 +1092,9 @@ export class RimshotScene {
     /* sticks: shape and finish */
     this.a.setTurned(s.turned);
     this.b.setTurned(s.turned);
-    this.a.setFinish(s.engraved, s.lacquer);
-    this.b.setFinish(s.engraved, s.lacquer);
+    const ink = inkOnWood(p, s.printed);
+    this.a.setFinish(ink, s.lacquer);
+    this.b.setFinish(ink, s.lacquer);
 
     const latheActive = p > 1.35 && p < 2.45 && s.turned > 0.01 && s.turned < 0.99;
     if (latheActive) this.latheSpin += dt * 16;
@@ -1026,8 +1136,8 @@ export class RimshotScene {
     sweepU.uO.value = calm ? 0 : Math.max(0, s.logo - 0.85) / 0.15;
     sweepU.uX.value = ((time * 0.55) % 3.2) - 1.6;
 
-    /* laser */
-    this.updateLaser(s.laser, time, dt);
+    /* pad printer */
+    this.updatePrinter(s.printed);
 
     /* sawdust off the cutting edge */
     if (latheActive) {
@@ -1160,34 +1270,31 @@ export class RimshotScene {
     obj.quaternion.slerpQuaternions(a.q, b.q, t);
   }
 
-  private updateLaser(on: boolean, time: number, dt: number) {
-    // the machine slides into frame for the laser chapter and away after it
+  private updatePrinter(printed: number) {
+    // the machine slides into frame for the print chapter and away after it
     const vis = smooth(ramp01(this.p, 2.2, 2.6)) * (1 - smooth(ramp01(this.p, 3.4, 3.8)));
-    this.laser.visible = vis > 0.01;
-    this.laser.position.y = -0.6 * (1 - vis);
-    this.a.uniforms.uBurn.value = on ? 1 : 0;
-    this.laserBeam.visible = this.laserGlow.visible = on;
-    this.burnLight.intensity = on ? 0.1 + Math.random() * 0.07 : 0;
-    if (!this.laser.visible) {
-      this.smoke.update(dt);
-      return;
-    }
-    // the head follows the burn; parked over the start when idle
-    const x = THREE.MathUtils.clamp(this.a.uniforms.uReveal.value > 0 ? this.a.revealX() : 0.17 * L - L / 2, -L / 2 + 0.1, L / 2 - 0.1);
-    this.laserHead.position.x = x;
-    const r = radiusAt(SPEC, (x + L / 2) / K) * K;
-    const nozzleTip = 0.068;
-    this.laserBeam.position.set(0, (r + nozzleTip) / 2, 0);
-    this.laserBeam.scale.set(1, nozzleTip - r, 1);
-    this.laserGlow.position.set(0, r + 0.002, 0);
-    this.laserGlow.scale.setScalar(0.022 + Math.sin(time * 45) * 0.004);
-    if (on && !this.opts.reducedMotion) {
-      const contact = this.a.pose.localToWorld(this.tmpV.set(x, r + 0.004, 0)).clone();
-      // smoke rises off the burn, an ember now and then
-      this.smoke.emit(contact, V((Math.random() - 0.5) * 0.04, 0.12 + Math.random() * 0.08, (Math.random() - 0.5) * 0.04), 0.03, new THREE.Color(0.75, 0.72, 0.68), 2.2);
-      if (Math.random() < 0.35) this.dust.emit(contact, V(0, 0.35, 0.05), 0.5, new THREE.Color(6, 2.4, 0.8), 0.3);
-    }
-    this.smoke.update(dt);
+    this.printer.visible = vis > 0.01;
+    this.printer.position.y = -0.7 * (1 - vis);
+    if (!this.printer.visible) return;
+
+    const pose = padPose(printed);
+    const x = THREE.MathUtils.lerp(this.plateAt.x, this.stampAt.x, pose.travel);
+    const z = THREE.MathUtils.lerp(this.plateAt.z, this.stampAt.z, pose.travel);
+    this.printCarriage.position.set(x, 0, z);
+
+    // the shuttle stays on the bridge while the head reaches forward to the work
+    const reach = this.bridgeZ - z;
+    this.printShuttle.position.z = reach;
+    this.printArm.position.z = reach / 2;
+    this.printArm.scale.z = Math.max(0.08, Math.abs(reach));
+
+    const press = Math.max(pose.platePress, pose.stickPress);
+    const downY = pose.stickPress >= pose.platePress ? 0.022 : -0.012;
+    this.printPad.position.y = THREE.MathUtils.lerp(0.15, downY, press);
+    const squash = pose.stickPress * 0.92 + pose.platePress * 0.6;
+    this.printPad.scale.set(1 + 0.42 * squash, Math.max(0.36, 1 - 0.6 * squash), 1 + 0.32 * squash);
+    this.padMark.opacity = pose.inkOnPad;
+    this.inkCup.position.x = THREE.MathUtils.lerp(-0.16, 0.32, pose.cup);
   }
 
   private placeCamera(k: number, t: number, time: number, calm: boolean) {
