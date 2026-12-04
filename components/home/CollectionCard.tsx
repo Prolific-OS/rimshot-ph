@@ -21,7 +21,7 @@ const LINE_LABEL: Record<Product["line"], string> = {
  * A shoppable card: the picked size or model swaps the photo when that
  * variant has its own, and the pair goes straight into the cart.
  */
-export function CollectionCard({ product: p, rank }: { product: Product; rank?: number }) {
+export function CollectionCard({ product: p, rank, kicker }: { product: Product; rank?: number; kicker?: string }) {
   const { add } = useCart();
   const selectId = useId();
   const [vid, setVid] = useState(p.variants[0].id);
@@ -66,7 +66,7 @@ export function CollectionCard({ product: p, rank }: { product: Product; rank?: 
       </Link>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <p className="label !text-[11px] !text-[var(--hickory)] sm:!text-[12px]">{LINE_LABEL[p.line]}</p>
+        <p className="label !text-[11px] !text-[var(--hickory)] sm:!text-[12px]">{kicker ?? LINE_LABEL[p.line]}</p>
         <div className="mt-2 flex items-start justify-between gap-3">
           <h3 className="display text-[22px] leading-none sm:text-[26px]">
             <Link href={href} className="ul">
