@@ -9,6 +9,51 @@ import { FREE_SHIPPING_CENTS, peso } from "@/lib/money";
 import { MAX_QTY } from "@/lib/cart";
 import { storeCount } from "@/data/site";
 
+/** Store copy, one block per line. A line that starts with • is a bullet. */
+export function descriptionBlocks(text: string): Array<{ type: "p"; text: string } | { type: "ul"; items: string[] }> {
+  const blocks: Array<{ type: "p"; text: string } | { type: "ul"; items: string[] }> = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (bullets.length) {
+      blocks.push({ type: "ul", items: bullets });
+      bullets = [];
+    }
+  };
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line) {
+      flush();
+      continue;
+    }
+    if (line.startsWith("•")) {
+      bullets.push(line.replace(/^•\s*/, ""));
+      continue;
+    }
+    flush();
+    blocks.push({ type: "p", text: line });
+  }
+  flush();
+  return blocks;
+}
+
+function StoreDescription({ text }: { text: string }) {
+  return (
+    <div className="mt-8 max-w-[38em] space-y-3 text-[17px] leading-relaxed text-[var(--ink-2)]">
+      {descriptionBlocks(text).map((block, i) =>
+        block.type === "p" ? (
+          <p key={i}>{block.text}</p>
+        ) : (
+          <ul key={i} className="list-disc space-y-1 pl-5">
+            {block.items.map((item, n) => (
+              <li key={n}>{item}</li>
+            ))}
+          </ul>
+        ),
+      )}
+    </div>
+  );
+}
+
 export function ProductBuy({ product: p }: { product: Product }) {
   const [vid, setVid] = useState(p.variants[0].id);
   const [qty, setQty] = useState(1);
@@ -25,16 +70,16 @@ export function ProductBuy({ product: p }: { product: Product }) {
 
   const spec = p.spec ? { ...p.spec, ...(variant.spec ?? {}) } : null;
   const optionName = p.options[0]?.name ?? "Option";
-  const short = p.artist ?? variant.title.split(" ")[0];
+  const short = p.artist ?? p.name.split(/[\s/]/)[0];
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
       <div>
-        <div className="ph relative aspect-square overflow-hidden rounded-[var(--r)]">
+        <div className="ph contain relative aspect-square overflow-hidden rounded-[var(--r)]">
           <Image key={main.url} src={main.url} alt={main.alt} fill priority sizes="(min-width: 1024px) 52vw, 92vw" />
         </div>
         {gallery.length > 1 && (
-          <ul className="mt-3 flex gap-3">
+          <ul className="mt-3 flex flex-wrap gap-3">
             {gallery.map((m, i) => (
               <li key={m.url}>
                 <button
@@ -56,10 +101,9 @@ export function ProductBuy({ product: p }: { product: Product }) {
 
       <div className="lg:pt-2">
         {p.artist && <p className="label !text-[var(--hickory)]">Signature stick</p>}
-        <h1 id="product-title" className="display mt-2 text-[clamp(44px,5vw,76px)]">
-          {p.name}
+        <h1 id="product-title" className="display mt-2 text-[clamp(34px,4vw,60px)] leading-[0.95]">
+          {p.title}
         </h1>
-        <p className="mt-2 text-[var(--muted)]">{p.title}</p>
         <p className="display mt-6 text-[44px]">{peso(variant.price_cents)}</p>
         <p className="text-[15px] text-[var(--muted)]">
           Free shipping when your order passes {peso(FREE_SHIPPING_CENTS)}.
@@ -107,7 +151,7 @@ export function ProductBuy({ product: p }: { product: Product }) {
           </AddToCart>
         </div>
 
-        <p className="mt-8 max-w-[38em] text-[18px] leading-relaxed text-[var(--ink-2)]">{p.description}</p>
+        <StoreDescription text={p.description} />
 
         {spec && (
           <div className="mt-10 border-t border-[var(--line)] pt-8">

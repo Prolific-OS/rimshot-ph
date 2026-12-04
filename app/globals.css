@@ -379,6 +379,10 @@
     object-fit: cover;
     transition: transform 0.7s var(--ease);
   }
+  /* product photos are shown whole; the store frames are not all square */
+  .ph.contain img {
+    object-fit: contain;
+  }
   @media (hover: hover) and (pointer: fine) {  a.card:hover .ph img,
   .card.is-link:hover .ph img,
   a.ph:hover img {
