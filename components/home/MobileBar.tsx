@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 /**
  * Phones: a slim shop bar pinned to the bottom once the hero has scrolled by.
- * It steps aside over the reseller form and the footer so it never covers fields or links.
+ * It steps aside over the artist row, the reseller form and the footer so it never covers those controls.
  */
 export function MobileBar() {
   const [past, setPast] = useState(false);
@@ -21,7 +21,7 @@ export function MobileBar() {
       entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
       setBlocked(seen.size > 0);
     });
-    document.querySelectorAll("#resell, footer").forEach((el) => io.observe(el));
+    document.querySelectorAll("#artists, #resell, footer").forEach((el) => io.observe(el));
     return () => {
       window.removeEventListener("scroll", onScroll);
       io.disconnect();

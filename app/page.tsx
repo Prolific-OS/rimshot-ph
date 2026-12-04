@@ -8,6 +8,7 @@ import { ResellerForm } from "@/components/home/ResellerForm";
 import { Collection } from "@/components/home/Collection";
 import { StoreList } from "@/components/home/StoreList";
 import { MobileBar } from "@/components/home/MobileBar";
+import { ArtistRail } from "@/components/home/ArtistRail";
 import { brands } from "@/data/brands";
 import { getProduct, listProducts, sticksWithSpecs } from "@/lib/commerce";
 import { peso } from "@/lib/money";
@@ -139,74 +140,44 @@ export default function Home() {
         </div>
       </section>
 
-      {/* artists */}
-      <section id="artists" aria-labelledby="artists-title" className="sec screen border-t border-[var(--line)] bg-[var(--bg-2)]">
-        <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] lg:gap-16">
-          <div className="flex flex-col">
-            <p className="label">Artists</p>
-            <h2 id="artists-title" className="display h2 mt-4">
-              Played by OPM drummers
-            </h2>
-            <p className="lede mt-5">Three of them designed their own Rimshot stick. Each sells at ₱650 a pair.</p>
-            <ul className="mt-10 border-b border-[var(--line)]">
-              {["chi-evora-signature-rimshot-drumsticks-hickory", "genson-viloria-signature-sticks", "mar-dizon-signature-sticks"].map(
-                (slug) => {
-                  const p = getProduct(slug)!;
-                  return (
-                    <li key={slug}>
-                      <Link
-                        href={`/shop/${slug}`}
-                        className="group flex min-h-[76px] items-center gap-5 border-t border-[var(--line)] py-3"
-                      >
-                        <span className="ph relative h-14 w-14 shrink-0 overflow-hidden rounded-[var(--r-sm)]">
-                          <Image src={p.media[0].url} alt="" fill sizes="56px" className="group-hover:scale-[1.03]" />
-                        </span>
-                        <span className="flex-1">
-                          <span className="display block text-[26px] leading-none">{p.artist}</span>
-                          <span className="mt-1 block text-[15px] text-[var(--muted)]">
-                            {p.spec!.diameter.toFixed(3)}″ · {p.spec!.length}″ · {p.spec!.weight} g
-                          </span>
-                        </span>
-                        <span className="ul label !text-[13px] !text-[var(--ink)]">See the stick</span>
-                      </Link>
-                    </li>
-                  );
-                },
-              )}
-            </ul>
+      {/* artists: one sideways row, because the roster is long */}
+      <section id="artists" aria-labelledby="artists-title" className="sec border-t border-[var(--line)] bg-[var(--bg-2)]">
+        <div className="wrap">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <p className="label">Artists</p>
+              <h2 id="artists-title" className="display h2 mt-4">
+                Played by OPM drummers
+              </h2>
+            </div>
+            <p className="lede md:max-w-[28em]">
+              Three of them designed their own Rimshot stick. Each sells at ₱650 a pair.
+            </p>
           </div>
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {artists.map((a) => {
-              const inner = (
-                <>
-                  <div className="ph aspect-square">
-                    <Image
-                      src={`/media/img/${a.photo}.webp`}
-                      alt={`${a.name} with Rimshot drumsticks`}
-                      fill
-                      sizes="(min-width: 1024px) 18vw, (min-width: 640px) 30vw, 46vw"
-                      className="object-top"
-                    />
-                  </div>
-                  <div className="p-4">
-                    <p className="display text-[22px] leading-none">{a.name}</p>
-                    <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-[var(--muted)]">{a.band}</p>
-                  </div>
-                </>
-              );
-              return (
-                <li key={a.name}>
-                  {a.signature ? (
-                    <Link href={`/shop/${a.signature}`} className="card h-full">
-                      {inner}
+          <ul className="mt-10 grid border-b border-[var(--line)] md:grid-cols-3 md:gap-x-10">
+            {["chi-evora-signature-rimshot-drumsticks-hickory", "genson-viloria-signature-sticks", "mar-dizon-signature-sticks"].map(
+              (slug) => {
+                const p = getProduct(slug)!;
+                return (
+                  <li key={slug}>
+                    <Link href={`/shop/${slug}`} className="group flex min-h-[76px] items-center gap-5 border-t border-[var(--line)] py-3">
+                      <span className="ph relative h-14 w-14 shrink-0 overflow-hidden rounded-[var(--r-sm)]">
+                        <Image src={p.media[0].url} alt="" fill sizes="56px" className="group-hover:scale-[1.03]" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="display block text-[26px] leading-none">{p.artist}</span>
+                        <span className="mt-1 block text-[15px] text-[var(--muted)]">
+                          {p.spec!.diameter.toFixed(3)}″ · {p.spec!.length}″ · {p.spec!.weight} g
+                        </span>
+                      </span>
+                      <span className="ul label !text-[13px] !text-[var(--ink)]">See the stick</span>
                     </Link>
-                  ) : (
-                    <div className="card h-full">{inner}</div>
-                  )}
-                </li>
-              );
-            })}
+                  </li>
+                );
+              },
+            )}
           </ul>
+          <ArtistRail artists={artists} />
         </div>
       </section>
 
