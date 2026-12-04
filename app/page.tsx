@@ -49,7 +49,7 @@ export default function Home() {
 
   return (
     <>
-      <Hero storeCount={storeCount} sizeCount={sticks.length} />
+      <Hero />
 
       {/* the four lines */}
       <section id="lines" aria-labelledby="lines-title" className="sec screen">
