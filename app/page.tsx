@@ -17,6 +17,7 @@ export default function Home() {
   const sticks = sticksWithSpecs();
   const allProducts = listProducts();
   const fiveA = getProduct("5a-5ax-rimshot-drumsticks-hickory")!;
+  const flagship = storeRegions.flatMap((r) => r.stores).find((s) => s.name === "Rimshot Flagship Store")!;
 
   return (
     <>
@@ -286,9 +287,23 @@ export default function Home() {
               Music stores, band suppliers and drum teachers can become authorized Rimshot retailers. Tell us about your
               shop and we&apos;ll send the reseller prices.
             </p>
-            <div className="ph relative mt-10 hidden aspect-[16/10] overflow-hidden rounded-[var(--r)] lg:block">
-              <Image src="/media/img/snare-sticks.webp" alt="Rimshot sticks laid across a snare drum" fill sizes="45vw" className="object-cover" />
-            </div>
+            <figure className="relative mt-8 aspect-[16/10] overflow-hidden rounded-[var(--r)] bg-[#0b0b0b] lg:mt-10">
+              <Image
+                src="/brand/logo-crosshair.png"
+                alt=""
+                width={1824}
+                height={1790}
+                className="pointer-events-none absolute -right-[18%] -top-[28%] h-auto w-[78%] opacity-25"
+              />
+              <figcaption className="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
+                <Image src="/brand/logo-wordmark.png" alt="" width={1384} height={468} className="h-8 w-auto sm:h-10" />
+                <div>
+                  <p className="label !text-[var(--hickory)]">Flagship store</p>
+                  <p className="display mt-3 text-[clamp(28px,3.2vw,46px)] leading-none text-[#f3f1ec]">{flagship.name}</p>
+                  <p className="mt-3 max-w-[28ch] text-[15px] leading-snug text-white/75">{flagship.area}</p>
+                </div>
+              </figcaption>
+            </figure>
           </div>
           <ResellerForm />
         </div>
