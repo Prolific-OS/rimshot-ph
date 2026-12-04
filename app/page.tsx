@@ -192,7 +192,7 @@ export default function Home() {
         />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0b0b0b] via-[rgb(11_11_11/0.35)] to-[rgb(11_11_11/0.15)]" />
         <div className="wrap pb-20 pt-40">
-          <h2 id="fresh-title" className="display text-[clamp(64px,13vw,220px)] leading-[0.86]">
+          <h2 id="fresh-title" className="display text-[clamp(48px,8vw,120px)] leading-[0.95]">
             Freshly made
             <br />
             in the Philippines

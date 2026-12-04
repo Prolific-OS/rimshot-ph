@@ -94,7 +94,7 @@ export function StickProfile({
           <text
             x={4.2 * S}
             y={6}
-            fontFamily="var(--font-abel), sans-serif"
+            fontFamily="var(--font-face), sans-serif"
             fontSize="17"
             letterSpacing="3"
             fill="#2a1d10"
@@ -112,7 +112,7 @@ export function StickProfile({
             <g key={i} transform={`translate(${i * S} 0)`}>
               <line y1="0" y2={i % 4 === 0 ? 12 : 6} strokeOpacity="0.7" />
               {i % 4 === 0 && Math.abs(i - len) > 1.4 && (
-                <text y="30" fontSize="15" stroke="none" textAnchor="middle" fontFamily="var(--font-abel), sans-serif">
+                <text y="30" fontSize="15" stroke="none" textAnchor="middle" fontFamily="var(--font-face), sans-serif">
                   {i}″
                 </text>
               )}
@@ -126,7 +126,7 @@ export function StickProfile({
               fontSize="16"
               textAnchor="middle"
               fill="var(--hickory)"
-              fontFamily="var(--font-abel), sans-serif"
+              fontFamily="var(--font-face), sans-serif"
             >
               {len.toFixed(1)}″
             </text>
