@@ -27,10 +27,8 @@ export default function Home() {
       <section id="lines" aria-labelledby="lines-title" className="sec screen">
         <div className="wrap">
           <div>
-            <h2 id="lines-title" className="display h2">
-              Three lines of
-              <br />
-              drumsticks
+            <h2 id="lines-title" className="display whitespace-nowrap text-[clamp(26px,12px+4.8vw,84px)] leading-[0.92]">
+              Three lines of drumsticks
             </h2>
             <p className="lede mt-6 sm:mt-8">
               Rimshot, Jaguar and Volksticks.{" "}
