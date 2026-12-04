@@ -26,18 +26,18 @@ export default function Home() {
       {/* the three lines. Each card opens that brand's sizing page. */}
       <section id="lines" aria-labelledby="lines-title" className="sec screen">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 id="lines-title" className="display h2 max-w-[12ch]">
+          <div>
+            <h2 id="lines-title" className="display whitespace-nowrap text-[clamp(26px,12px+4.8vw,84px)] leading-[0.92]">
               Three lines of drumsticks
             </h2>
-            <p className="lede md:max-w-[30em]">
+            <p className="lede mt-6 sm:mt-8">
               Rimshot, Jaguar and Volksticks.{" "}
               <Link href="/shop" className="ul whitespace-nowrap text-[var(--ink)]">
                 Shop online here
               </Link>
             </p>
           </div>
-          <ul className="snap-rail -mx-[var(--gutter)] mt-10 gap-3 px-[var(--gutter)] sm:mx-0 sm:mt-12 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-3">
+          <ul className="snap-rail -mx-[var(--gutter)] mt-12 gap-3 px-[var(--gutter)] sm:mx-0 sm:mt-16 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-3">
             {brands.map((b) => (
               <li key={b.id} className="w-[78%] sm:w-auto">
                 <Link href={`/lines/${b.id}`} className="card h-full">
@@ -65,18 +65,20 @@ export default function Home() {
       {/* shoppable collection */}
       <section id="collection" aria-labelledby="collection-title" className="sec border-t border-[var(--line)] bg-[var(--bg-2)]">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="label">Shop</p>
-              <h2 id="collection-title" className="display h2 mt-4">
-                The Rimshot collection
-              </h2>
-            </div>
-            <p className="lede md:max-w-[30em]">
-              Pick a size or model on any card and add it straight to your cart. Orders over ₱1,500 ship free.
+          <div>
+            <p className="label">Shop</p>
+            <h2 id="collection-title" className="display h2 mt-4">
+              The Rimshot
+              <br />
+              collection
+            </h2>
+            <p className="lede mt-6 sm:mt-8">
+              Pick a size or model on any card and add it straight to your cart.
+              <br />
+              Orders over ₱1,500 ship free.
             </p>
           </div>
-          <div className="mt-10">
+          <div className="mt-12 sm:mt-16">
             <Collection products={allProducts} />
           </div>
         </div>
@@ -85,18 +87,18 @@ export default function Home() {
       {/* size finder */}
       <section id="sizes" aria-labelledby="sizes-title" className="sec screen border-t border-[var(--line)]">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="label">Size guide</p>
-              <h2 id="sizes-title" className="display h2 mt-4">
-                {sticks.length} stick sizes, drawn to scale
-              </h2>
-            </div>
-            <p className="lede md:max-w-[28em]">
+          <div>
+            <p className="label">Size guide</p>
+            <h2 id="sizes-title" className="display h2 mt-4">
+              {sticks.length} stick sizes
+              <br />
+              drawn to scale
+            </h2>
+            <p className="lede mt-6 sm:mt-8">
               Pick a size to see its length, diameter and weight next to the 5A, the size most drummers start with.
             </p>
           </div>
-          <div className="mt-12">
+          <div className="mt-12 sm:mt-16">
             <StickFinder sticks={sticks} />
           </div>
         </div>
