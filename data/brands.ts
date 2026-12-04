@@ -73,7 +73,7 @@ const KIT: BrandStep[] = [
   step("5A/5AX", "5a-5ax-rimshot-drumsticks-hickory", [mode("5A", "5A Wood Tip"), mode("5AX", "5AX")]),
   step("5AB Fusion", "5ab-fusion-rimshot-drumsticks-hickory", [mode("5AB Fusion", "5AB")]),
   step("5B/5BX", "5b-rimshot-drumsticks-hickory", [mode("5B", "5B Wood Tip"), mode("5BX", "5BX")]),
-  step("1A", "1a-rimshot-drumsticks-hickory", [mode("1A", "Lacquer")]),
+  step("1A", "1a-rimshot-drumsticks-hickory", [mode("1A", "Lacquer finish")]),
   step("2B", "2b-rimshot-drumsticks-hickory", [mode("2B", "2B")]),
 ];
 
@@ -113,7 +113,7 @@ export const brands: BrandDef[] = [
         id: "print",
         kind: "scale",
         title: "Special print",
-        note: "Psalm 100:1, engraved. Each size is drawn from the matching kit stick.",
+        note: "Psalm 100:1. Each size is drawn from the matching kit stick.",
         itemLabel: "Psalm 100:1",
         steps: PSALM,
       },

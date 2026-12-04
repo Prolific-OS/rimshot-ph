@@ -43,8 +43,8 @@ describe("brand sizing pages", () => {
     const seven = kit.steps.find((s) => s.label === "7A/7AX")!;
     expect(seven.modes.map((m) => m.label)).toEqual(["7A", "7AX"]);
     expect(seven.modes[1].variant.title).toBe("7AX");
-    expect(seven.modes[1].variant.spec).toBeUndefined();
-    expect(seven.modes[1].spec).toMatchObject({ length: 15.5, weight: 45, diameter: 0.56 });
+    expect(seven.modes[1].variant.spec).toMatchObject({ length: 16 });
+    expect(seven.modes[1].spec).toMatchObject({ length: 16, weight: 45, diameter: 0.56 });
     expect(kit.steps.find((s) => s.label === "5B/5BX")!.modes[1].spec?.length).toBe(16.5);
   });
 

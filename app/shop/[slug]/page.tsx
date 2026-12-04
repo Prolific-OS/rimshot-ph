@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!p) return {};
   return {
     title: p.title,
-    description: p.description,
+    description: p.description.replace(/\s*\n\s*/g, " ").trim(),
     openGraph: { images: [p.media[0].url] },
   };
 }

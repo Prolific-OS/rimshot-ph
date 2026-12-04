@@ -12,7 +12,7 @@ import { ArtistRail } from "@/components/home/ArtistRail";
 import { brands } from "@/data/brands";
 import { getProduct, listProducts, sticksWithSpecs } from "@/lib/commerce";
 import { peso } from "@/lib/money";
-import { artists, marketplaces, storeCount, storeRegions } from "@/data/site";
+import { artists, marketplaces, storeRegions } from "@/data/site";
 
 export default function Home() {
   const sticks = sticksWithSpecs();
@@ -26,17 +26,9 @@ export default function Home() {
       {/* the three lines. Each card opens that brand's sizing page. */}
       <section id="lines" aria-labelledby="lines-title" className="sec screen">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 id="lines-title" className="display h2 max-w-[12ch]">
-              Three lines of drumsticks
-            </h2>
-            <p className="lede md:max-w-[30em]">
-              Rimshot, Jaguar and Volksticks.{" "}
-              <Link href="/shop" className="ul whitespace-nowrap text-[var(--ink)]">
-                Shop online here
-              </Link>
-            </p>
-          </div>
+          <h2 id="lines-title" className="display h2 max-w-[12ch]">
+            Three lines of drumsticks
+          </h2>
           <ul className="snap-rail -mx-[var(--gutter)] mt-10 gap-3 px-[var(--gutter)] sm:mx-0 sm:mt-12 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-3">
             {brands.map((b) => (
               <li key={b.id} className="w-[78%] sm:w-auto">
@@ -72,9 +64,6 @@ export default function Home() {
                 The Rimshot collection
               </h2>
             </div>
-            <p className="lede md:max-w-[30em]">
-              Pick a size or model on any card and add it straight to your cart. Orders over ₱1,500 ship free.
-            </p>
           </div>
           <div className="mt-10">
             <Collection products={allProducts} />
@@ -92,9 +81,6 @@ export default function Home() {
                 {sticks.length} stick sizes, drawn to scale
               </h2>
             </div>
-            <p className="lede md:max-w-[28em]">
-              Pick a size to see its length, diameter and weight next to the 5A, the size most drummers start with.
-            </p>
           </div>
           <div className="mt-12">
             <StickFinder sticks={sticks} />
@@ -122,10 +108,6 @@ export default function Home() {
             <h2 id="in3d-title" className="display h2 mt-4">
               The 5A, built and played in 3D
             </h2>
-            <p className="lede mt-5">
-              Scroll a hickory blank through the lathe, the pad print and the lacquer, then play a rimshot on the snare.
-              Built from the real 0.580″ by 16″ spec.
-            </p>
             <Link href="/3d" className="btn btn-primary mt-8">
               Watch the 5A in 3D <span className="arrow">→</span>
             </Link>
@@ -150,9 +132,6 @@ export default function Home() {
                 Played by OPM drummers
               </h2>
             </div>
-            <p className="lede md:max-w-[28em]">
-              Three of them designed their own Rimshot stick. Each sells at ₱650 a pair.
-            </p>
           </div>
           <ul className="mt-10 grid border-b border-[var(--line)] md:grid-cols-3 md:gap-x-10">
             {["chi-evora-signature-rimshot-drumsticks-hickory", "genson-viloria-signature-sticks", "mar-dizon-signature-sticks"].map(
@@ -164,13 +143,10 @@ export default function Home() {
                       <span className="ph relative h-14 w-14 shrink-0 overflow-hidden rounded-[var(--r-sm)]">
                         <Image src={p.media[0].url} alt="" fill sizes="56px" className="group-hover:scale-[1.03]" />
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="display block text-[26px] leading-none">{p.artist}</span>
-                        <span className="mt-1 block text-[15px] text-[var(--muted)]">
-                          {p.spec!.diameter.toFixed(3)}″ · {p.spec!.length}″ · {p.spec!.weight} g
-                        </span>
+                      <span className="display block min-w-0 flex-1 text-[26px] leading-none">{p.artist}</span>
+                      <span aria-hidden="true" className="text-[22px] text-[var(--hickory)]">
+                        →
                       </span>
-                      <span className="ul label !text-[13px] !text-[var(--ink)]">See the stick</span>
                     </Link>
                   </li>
                 );
@@ -192,36 +168,27 @@ export default function Home() {
         />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0b0b0b] via-[rgb(11_11_11/0.35)] to-[rgb(11_11_11/0.15)]" />
         <div className="wrap pb-20 pt-40">
-          <h2 id="fresh-title" className="display text-[clamp(64px,13vw,220px)] leading-[0.86]">
+          <h2 id="fresh-title" className="display text-[clamp(48px,8vw,120px)] leading-[0.95]">
             Freshly made
             <br />
             in the Philippines
           </h2>
-          <p className="lede mt-8">
-            Seen at DrumFest and on OPM stages, and stocked in {storeCount} music stores from Quezon City to Davao.
-          </p>
         </div>
       </section>
 
       {/* where to buy */}
       <section id="stores" aria-labelledby="stores-title" className="sec screen">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 id="stores-title" className="display h2 max-w-[14ch]">
-              Where to buy Rimshot sticks
-            </h2>
-            <p className="lede md:max-w-[28em]">
-              Try them in person at the flagship store in Diliman or at {storeCount - 1} partner music stores, or order
-              online.
-            </p>
-          </div>
+          <h2 id="stores-title" className="display h2 max-w-[14ch]">
+            Where to buy Rimshot sticks
+          </h2>
           <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-14">
             <StoreList regions={storeRegions} />
             <div className="flex flex-col gap-4">
               <p className="label">Online</p>
               <Link href="/shop" className="card is-link p-6">
                 <p className="display text-[28px] leading-none">rimshot.ph</p>
-                <p className="mt-2 text-[15px] text-[var(--muted)]">Store prices, free shipping over ₱1,500</p>
+                <p className="mt-2 text-[15px] text-[var(--muted)]">Store prices</p>
                 <span className="btn btn-primary mt-5 self-start">Shop drumsticks</span>
               </Link>
             </div>
@@ -261,9 +228,8 @@ export default function Home() {
             <h2 id="resell-title" className="display h2 mt-4">
               Stock Rimshot in your music store
             </h2>
-            <p className="mt-5 max-w-[32em] text-[19px] leading-relaxed text-black/75">
-              Music stores, band suppliers and drum teachers can become authorized Rimshot retailers. Tell us about your
-              shop and we&apos;ll send the reseller prices.
+            <p className="mt-5 max-w-[32em] text-[19px] leading-snug text-black/75">
+              Tell us about your shop and we&apos;ll send the reseller prices.
             </p>
             <div className="ph relative mt-10 hidden aspect-[16/10] overflow-hidden rounded-[var(--r)] lg:block">
               <Image src="/media/img/snare-sticks.webp" alt="Rimshot sticks laid across a snare drum" fill sizes="45vw" className="object-cover" />

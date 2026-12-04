@@ -605,7 +605,7 @@ export class RimshotScene {
     this.addLights();
     this.addFloor();
 
-    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-barlow-condensed").trim() || "sans-serif";
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-face").trim() || "sans-serif";
     const wood = canvasTexture((c, w, h) => drawWood(c, w, h, opts.wood), 2048, 512);
     const marked = canvasTexture(
       (ctx, w, h) => {

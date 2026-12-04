@@ -1,18 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Abel, Barlow, Barlow_Condensed } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
-const display = Barlow_Condensed({
+const face = Schibsted_Grotesk({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-barlow-condensed",
+  weight: "variable",
+  variable: "--font-face",
 });
-const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-barlow" });
-const label = Abel({ subsets: ["latin"], weight: "400", variable: "--font-abel" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rimshot.ph"),
@@ -39,7 +37,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${label.variable}`}>
+    <html lang="en" className={face.variable}>
       <body>
         <a className="skip" href="#main">
           Skip to content
