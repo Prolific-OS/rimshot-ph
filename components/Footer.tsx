@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { contact, nav, socials } from "@/data/site";
+import { contact, marketplaces, nav, socials } from "@/data/site";
 import { lines } from "@/data/catalog";
 
 export function Footer() {
   return (
     <footer className="border-t border-[var(--line)] bg-[var(--bg-2)]">
-      <div className="wrap grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="wrap grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
         <div>
           <Image src="/brand/logo-wordmark.png" alt="Rimshot Drumsticks" width={1384} height={468} className="h-[46px] w-auto" />
           <p className="mt-6 max-w-[30ch] text-[var(--ink-2)]">
@@ -41,6 +41,23 @@ export function Footer() {
                 Sell our sticks
               </Link>
             </li>
+          </ul>
+        </div>
+        <div>
+          <p className="label mb-4">3rd party stores</p>
+          <ul className="grid gap-2">
+            {marketplaces.map((m) => (
+              <li key={m.name}>
+                <a
+                  href={m.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ul inline-flex min-h-[32px] items-center text-[var(--ink-2)] hover:text-[var(--ink)]"
+                >
+                  {m.name}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
         <div>

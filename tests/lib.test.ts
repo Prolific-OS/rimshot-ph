@@ -3,6 +3,7 @@ import { cartReducer, itemCount, subtotalCents, type CartLine } from "@/lib/cart
 import { peso } from "@/lib/money";
 import { profile, radiusAt, PROFILE_POINTS } from "@/lib/stick";
 import { products } from "@/data/catalog";
+import { marketplaces, socials } from "@/data/site";
 
 const line: Omit<CartLine, "qty"> = {
   variantId: "5a--5a-wood-tip",
@@ -45,6 +46,14 @@ describe("stick profile", () => {
   it("always has the same number of points so sizes can morph", () => {
     expect(profile(spec)).toHaveLength(PROFILE_POINTS + 1);
     expect(profile({ ...spec, length: 17, tip: "barrel" })).toHaveLength(PROFILE_POINTS + 1);
+  });
+});
+
+describe("third party stores", () => {
+  it("lists Shopee, TikTok Shop and Lazada as shops, with socials kept separate", () => {
+    expect(marketplaces.map((m) => m.name)).toEqual(["Shopee", "TikTok Shop", "Lazada"]);
+    expect(marketplaces.every((m) => m.href.startsWith("https://") && m.icon.startsWith("/brand/"))).toBe(true);
+    expect(socials.map((s) => s.label)).toEqual(["Facebook", "Instagram", "TikTok", "YouTube"]);
   });
 });
 
