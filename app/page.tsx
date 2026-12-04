@@ -67,18 +67,20 @@ export default function Home() {
       {/* shoppable collection */}
       <section id="collection" aria-labelledby="collection-title" className="sec border-t border-[var(--line)] bg-[var(--bg-2)]">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="label">Shop</p>
-              <h2 id="collection-title" className="display h2 mt-4">
-                The Rimshot collection
-              </h2>
-            </div>
-            <p className="lede md:max-w-[30em]">
-              Pick a size or model on any card and add it straight to your cart. Orders over ₱1,500 ship free.
+          <div>
+            <p className="label">Shop</p>
+            <h2 id="collection-title" className="display h2 mt-4">
+              The Rimshot
+              <br />
+              collection
+            </h2>
+            <p className="lede mt-6 sm:mt-8">
+              Pick a size or model on any card and add it straight to your cart.
+              <br />
+              Orders over ₱1,500 ship free.
             </p>
           </div>
-          <div className="mt-10">
+          <div className="mt-12 sm:mt-16">
             <Collection products={allProducts} />
           </div>
         </div>
@@ -87,18 +89,18 @@ export default function Home() {
       {/* size finder */}
       <section id="sizes" aria-labelledby="sizes-title" className="sec screen border-t border-[var(--line)]">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="label">Size guide</p>
-              <h2 id="sizes-title" className="display h2 mt-4">
-                {sticks.length} stick sizes, drawn to scale
-              </h2>
-            </div>
-            <p className="lede md:max-w-[28em]">
+          <div>
+            <p className="label">Size guide</p>
+            <h2 id="sizes-title" className="display h2 mt-4">
+              {sticks.length} stick sizes
+              <br />
+              drawn to scale
+            </h2>
+            <p className="lede mt-6 sm:mt-8">
               Pick a size to see its length, diameter and weight next to the 5A, the size most drummers start with.
             </p>
           </div>
-          <div className="mt-12">
+          <div className="mt-12 sm:mt-16">
             <StickFinder sticks={sticks} />
           </div>
         </div>
