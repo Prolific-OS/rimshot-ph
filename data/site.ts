@@ -85,52 +85,73 @@ export const storeCount = storeRegions.reduce((n, r) => n + r.stores.length, 0);
 
 export interface Artist {
   name: string;
+  /** Band, role, or the stick printed on their poster. */
   band: string;
   photo: string;
-  signature?: string;
+  /** CSS object-position so the card crop keeps the person. */
+  focus?: string;
+  /** Shop slug when the card opens a stick. */
+  product?: string;
 }
 
+const fiveA = "5a-5ax-rimshot-drumsticks-hickory";
+const fiveB = "5b-rimshot-drumsticks-hickory";
+const threeA = "3a-rimshot-drumsticks-hickory";
+
 export const artists: Artist[] = [
-  { name: "Chi Evora", band: "Formerly of Slapshock", photo: "artist-chi-evora", signature: "chi-evora-signature-rimshot-drumsticks-hickory" },
-  { name: "Genson Viloria", band: "Sunkissed Lola", photo: "artist-genson-viloria", signature: "genson-viloria-signature-sticks" },
-  { name: "Jeff Cuculo", band: "Rocksteddy", photo: "artist-jeff-cuculo" },
-  { name: "Pat Sarabia", band: "Oh, Flamingo!, Syd Hartha, Apartel, Ely Buendia", photo: "artist-pat-sarabia" },
-  { name: "Jesso Montejo", band: "Rimshot artist", photo: "artist-jesso-montejo" },
-  { name: "Aldreen Alcantara", band: "Founder, Rimshot PH", photo: "artist-aldreen-alcantara" },
+  { name: "Chi Evora", band: "Formerly of Slapshock", photo: "artist-chi-poster", focus: "68% 42%", product: "chi-evora-signature-rimshot-drumsticks-hickory" },
+  { name: "Genson Viloria", band: "Sunkissed Lola", photo: "artist-genson-poster", focus: "76% 40%", product: "genson-viloria-signature-sticks" },
+  { name: "Mar Dizon", band: "Signature stick", photo: "artist-mar-dizon", focus: "72% 24%", product: "mar-dizon-signature-sticks" },
+  { name: "Aldreen Alcantara", band: "Founder, Rimshot PH", photo: "artist-aldreen-alcantara", focus: "22% center" },
+  { name: "Pat Sarabia", band: "Oh, Flamingo!, Syd Hartha, Apartel, Ely Buendia", photo: "artist-pat-sarabia", focus: "center 40%" },
+  { name: "Jeff Cuculo", band: "Rocksteddy", photo: "artist-jeff-cuculo", focus: "center 28%" },
+  { name: "Jesso Montejo", band: "Rimshot artist", photo: "artist-jesso-montejo", focus: "62% 36%" },
+  { name: "Tobi", band: "Dilaw", photo: "artist-tobi", focus: "24% 42%" },
+  { name: "Allen Calixto", band: "Silent Sanctuary", photo: "artist-allen-calixto", focus: "30% 40%" },
+  { name: "Bobby Padilla", band: "Hilera", photo: "artist-bobby-padilla", focus: "64% 42%" },
+  { name: "Marc Lester Faraon", band: "Badwave", photo: "artist-marc-lester-faraon", focus: "center 34%" },
+  { name: "Tubero", band: "Banal na Tae", photo: "artist-tubero", focus: "center 46%" },
+  { name: "Karmi Santiago", band: "5AX hickory", photo: "artist-karmi-santiago", focus: "center 40%", product: fiveA },
+  { name: "Tim Dadivas", band: "3A hickory", photo: "artist-tim-dadivas", focus: "center 32%", product: threeA },
+  { name: "Bea Lao", band: "5BX hickory", photo: "artist-bea-lao", focus: "center 32%", product: fiveB },
+  { name: "Patrick Anchinges", band: "5AX hickory", photo: "artist-patrick-anchinges", focus: "72% 30%", product: fiveA },
+  { name: "Franklin Benitez", band: "5A hickory", photo: "artist-franklin-benitez", focus: "60% 32%", product: fiveA },
+  { name: "Hannah Jabla", band: "Rimshot artist", photo: "artist-hannah-jabla", focus: "34% 30%" },
+  { name: "Otep Concepcion", band: "Rimshot artist", photo: "artist-otep-concepcion", focus: "center 36%" },
+  { name: "Reyrey Perez Jr", band: "Rimshot artist", photo: "artist-reyrey-perez-jr", focus: "76% 40%" },
+  // Poster has no printed name. Shown so the photo is not dropped; replace the credit when staff names them.
+  { name: "Rimshot artist", band: "Live", photo: "artist-live-green", focus: "center 42%" },
 ];
 
+/** First three factory clips only. Laser, lacquer and the other shop clips stay on disk for the 3D page. */
 export const process = [
   {
     n: "01",
-    title: "Lumber",
-    line: "Every pair starts as lumber at the yard, loaded onto the Rimshot truck.",
+    caption: "High grade wood only",
     video: "lumber",
   },
   {
     n: "02",
-    title: "Square blanks",
-    line: "Boards are ripped on the table saw into square blanks, one per stick.",
+    caption: "We just love what we do",
     video: "saw",
   },
   {
     n: "03",
-    title: "The lathe",
-    line: "Each blank is turned to its size's profile: shaft, taper, neck and tip.",
+    caption: "Our goal is to provide drumsticks that feel good, and that can take a lot of rimshots",
     video: "lathe",
   },
-  {
-    n: "04",
-    title: "Laser engraving",
-    line: "The Rimshot logo and the size are burned in by laser, a full tray at a time.",
-    video: "laser",
-  },
-  {
-    n: "05",
-    title: "Lacquer and racks",
-    line: "Sticks are dipped in lacquer and dried on racks, or left natural if you pick no lacquer.",
-    video: "lacquer",
-  },
 ];
+
+/**
+ * Closer under the factory clips. The first sentence stays clear of the size
+ * guide: short taper and an oval tip are not true of every model.
+ */
+export const madeCloser = {
+  title: "What makes our sticks special?",
+  line: "The taper and the tip are what change the feel. This is why our Rimshot sticks feel different compared to other brands. It just feels so good to throw while adding superior durability.",
+  image: "/media/img/5a.webp",
+  alt: "Oval wood tips on a pair of Rimshot 5A hickory drumsticks",
+};
 
 export const nav = [
   { label: "Drumsticks", href: "/shop" },

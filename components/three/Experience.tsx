@@ -22,7 +22,7 @@ const CHAPTERS = [
     n: "",
     label: "Rimshot in 3D",
     title: "The Rimshot 5A, built in 3D",
-    body: "Scroll to send a pair of hickory 5As back to a square blank, then watch one get turned, engraved, lacquered and played. Every curve follows the real 0.580″ by 16″ spec.",
+    body: "Scroll to send a pair of hickory 5As back to a square blank, then watch one get turned, pad printed, lacquered and played. Every curve follows the real 0.580″ by 16″ spec.",
     still: "/media/img/hero-5ax-5bx.webp",
   },
   {
@@ -41,9 +41,9 @@ const CHAPTERS = [
   },
   {
     n: "03",
-    label: "Laser",
-    title: "Engraved by laser",
-    body: "The Rimshot mark, the size and “High grade hickory” are burned into the wood.",
+    label: "Pad print",
+    title: "Logo printed by pad",
+    body: "A silicone pad picks up the Rimshot mark and stamps it on the shaft, with the size.",
     still: "/media/video/laser.jpg",
   },
   {
@@ -84,7 +84,7 @@ export function Experience({ still }: { still?: number } = {}) {
   const [stamp, setStamp] = useState(0);
   const reticle = useRef<HTMLDivElement>(null);
 
-  // build the scene once fonts are in (the engraving is drawn with them)
+  // build the scene once fonts are in (the mark is drawn with them)
   useEffect(() => {
     let cancelled = false;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -383,7 +383,7 @@ function SpecReadout({ p, hits, show }: { p: number; hits: number; show: boolean
     ["Wood", "Hickory"],
     ["Diameter", `${diameter.toFixed(3)}″`],
     ["Length", "16.0″"],
-    ["Engraving", `${Math.round(s.engraved * 100)}%`],
+    ["Print", `${Math.round(s.printed * 100)}%`],
     ["Finish", s.lacquer > 0.98 ? "Clear lacquer" : s.lacquer > 0.02 ? `Lacquer ${Math.round(s.lacquer * 100)}%` : "Raw wood"],
     ["Rimshots", p >= 4.6 ? String(hits + (p >= 5 ? 1 : 0)) : "—"],
   ];
@@ -495,7 +495,7 @@ function SpecStrip({ p, hits, show }: { p: number; hits: number; show: boolean }
   const diameter = 0.74 + (0.58 - 0.74) * s.turned;
   const items = [
     `Ø ${diameter.toFixed(3)}″`,
-    `Engraved ${Math.round(s.engraved * 100)}%`,
+    `Printed ${Math.round(s.printed * 100)}%`,
     s.lacquer > 0.98 ? "Lacquered" : s.lacquer > 0.02 ? `Lacquer ${Math.round(s.lacquer * 100)}%` : "Raw wood",
     ...(p >= 4.6 ? [`Rimshots ${hits + (p >= 5 ? 1 : 0)}`] : []),
   ];
