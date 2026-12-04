@@ -8,39 +8,10 @@ import { ResellerForm } from "@/components/home/ResellerForm";
 import { Collection } from "@/components/home/Collection";
 import { StoreList } from "@/components/home/StoreList";
 import { MobileBar } from "@/components/home/MobileBar";
+import { brands } from "@/data/brands";
 import { getProduct, listProducts, sticksWithSpecs } from "@/lib/commerce";
+import { peso } from "@/lib/money";
 import { artists, marketplaces, storeCount, storeRegions } from "@/data/site";
-
-const LINES = [
-  {
-    href: "/shop?line=hickory",
-    title: "High grade hickory",
-    fact: "9 models, ₱650 a pair",
-    img: "/media/img/pile.webp",
-    alt: "A pile of Rimshot hickory drumsticks in their black sleeves",
-  },
-  {
-    href: "/shop?line=signature",
-    title: "Signature sticks",
-    fact: "Chi Evora, Genson Viloria, Mar Dizon",
-    img: "/media/img/chi-sticks.webp",
-    alt: "Chi Evora signature drumsticks",
-  },
-  {
-    href: "/shop?line=marching",
-    title: "Marching",
-    fact: "Battalion, Tenor and bass mallets",
-    img: "/media/img/marching.webp",
-    alt: "Battalion marching sticks in white coat and natural wood",
-  },
-  {
-    href: "/shop?line=budget",
-    title: "Volksticks & Jaguar",
-    fact: "Maple ₱150, hickory ₱350",
-    img: "/media/img/volksticks.webp",
-    alt: "Volksticks maple drumsticks with the blue band",
-  },
-];
 
 export default function Home() {
   const sticks = sticksWithSpecs();
@@ -51,29 +22,33 @@ export default function Home() {
     <>
       <Hero storeCount={storeCount} sizeCount={sticks.length} />
 
-      {/* the four lines */}
+      {/* the three lines. Each card opens that brand's sizing page. */}
       <section id="lines" aria-labelledby="lines-title" className="sec screen">
         <div className="wrap">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <h2 id="lines-title" className="display h2 max-w-[12ch]">
-              Four lines of drumsticks
+              Three lines of drumsticks
             </h2>
             <p className="lede md:max-w-[30em]">
-              From ₱150 maple Volksticks for beginners to the ₱1,100 Battalion for marching bands, all sold here at the
-              store price.
+              Rimshot, Jaguar and Volksticks.{" "}
+              <Link href="/shop" className="ul whitespace-nowrap text-[var(--ink)]">
+                Shop online here
+              </Link>
             </p>
           </div>
-          <ul className="snap-rail -mx-[var(--gutter)] mt-10 gap-3 px-[var(--gutter)] sm:mx-0 sm:mt-12 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-2 lg:grid-cols-4">
-            {LINES.map((l) => (
-              <li key={l.href} className="w-[78%] sm:w-auto">
-                <Link href={l.href} className="card h-full">
-                  <div className="ph aspect-[4/5]">
-                    <Image src={l.img} alt={l.alt} fill sizes="(min-width: 1024px) 24vw, (min-width: 640px) 46vw, 92vw" />
+          <ul className="snap-rail -mx-[var(--gutter)] mt-10 gap-3 px-[var(--gutter)] sm:mx-0 sm:mt-12 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-3">
+            {brands.map((b) => (
+              <li key={b.id} className="w-[78%] sm:w-auto">
+                <Link href={`/lines/${b.id}`} className="card h-full">
+                  <div className="ph aspect-[4/3]">
+                    <Image src={b.image} alt={b.alt} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" />
                   </div>
                   <div className="flex items-end justify-between gap-4 p-5">
                     <div>
-                      <p className="display text-[28px] leading-none">{l.title}</p>
-                      <p className="mt-2 text-[15px] text-[var(--muted)]">{l.fact}</p>
+                      <p className="display text-[28px] leading-none">{b.title}</p>
+                      <p className="mt-2 text-[15px] text-[var(--muted)]">
+                        {b.wood} · {peso(b.pairCents)}
+                      </p>
                     </div>
                     <span aria-hidden="true" className="text-[22px] text-[var(--hickory)]">
                       →
