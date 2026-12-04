@@ -224,25 +224,31 @@ export default function Home() {
                 <p className="mt-2 text-[15px] text-[var(--muted)]">Store prices, free shipping over ₱1,500</p>
                 <span className="btn btn-primary mt-5 self-start">Shop drumsticks</span>
               </Link>
-              <p className="label mt-4">3rd party stores</p>
-              {marketplaces.map((m) => (
-                <a key={m.name} href={m.href} target="_blank" rel="noreferrer" className="card is-link flex-row items-center gap-5 p-6">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[var(--r-sm)] bg-[var(--ink)]">
-                    <Image src={m.icon} alt="" width={24} height={24} />
-                  </span>
-                  <span className="flex-1">
-                    <span className="display block text-[24px] leading-none">
-                      {m.name}
-                      {m.handle ? <span className="text-[var(--muted)]"> {m.handle}</span> : null}
-                    </span>
-                    {m.fact ? <span className="mt-1 block text-[15px] text-[var(--muted)]">{m.fact}</span> : null}
-                  </span>
-                  <span aria-hidden="true" className="text-[var(--hickory)]">
-                    ↗
-                  </span>
-                </a>
-              ))}
             </div>
+          </div>
+          <div className="mt-12">
+            <p className="label">3rd party stores</p>
+            <ul className="mt-4 grid gap-4 md:grid-cols-3">
+              {marketplaces.map((m) => (
+                <li key={m.name}>
+                  <a href={m.href} target="_blank" rel="noreferrer" className="card is-link h-full flex-row items-center gap-5 p-6">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[var(--r-sm)] bg-[var(--ink)]">
+                      <Image src={m.icon} alt="" width={24} height={24} />
+                    </span>
+                    <span className="flex-1">
+                      <span className="display block text-[24px] leading-none">
+                        {m.name}
+                        {m.handle ? <span className="text-[var(--muted)]"> {m.handle}</span> : null}
+                      </span>
+                      {m.fact ? <span className="mt-1 block text-[15px] text-[var(--muted)]">{m.fact}</span> : null}
+                    </span>
+                    <span aria-hidden="true" className="text-[var(--hickory)]">
+                      ↗
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
