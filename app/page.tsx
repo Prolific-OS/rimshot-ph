@@ -26,18 +26,20 @@ export default function Home() {
       {/* the three lines. Each card opens that brand's sizing page. */}
       <section id="lines" aria-labelledby="lines-title" className="sec screen">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 id="lines-title" className="display h2 max-w-[12ch]">
-              Three lines of drumsticks
+          <div>
+            <h2 id="lines-title" className="display h2">
+              Three lines of
+              <br />
+              drumsticks
             </h2>
-            <p className="lede md:max-w-[30em]">
+            <p className="lede mt-6 sm:mt-8">
               Rimshot, Jaguar and Volksticks.{" "}
               <Link href="/shop" className="ul whitespace-nowrap text-[var(--ink)]">
                 Shop online here
               </Link>
             </p>
           </div>
-          <ul className="snap-rail -mx-[var(--gutter)] mt-10 gap-3 px-[var(--gutter)] sm:mx-0 sm:mt-12 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-3">
+          <ul className="snap-rail -mx-[var(--gutter)] mt-12 gap-3 px-[var(--gutter)] sm:mx-0 sm:mt-16 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-3">
             {brands.map((b) => (
               <li key={b.id} className="w-[78%] sm:w-auto">
                 <Link href={`/lines/${b.id}`} className="card h-full">
