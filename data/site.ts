@@ -109,38 +109,35 @@ export const artists: Artist[] = [
   { name: "Rimshot artist", band: "Live", photo: "artist-live-green", focus: "center 42%" },
 ];
 
+/** First three factory clips only. Laser, lacquer and the other shop clips stay on disk for the 3D page. */
 export const process = [
   {
     n: "01",
-    title: "Lumber",
-    line: "Every pair starts as lumber at the yard, loaded onto the Rimshot truck.",
+    caption: "High grade wood only",
     video: "lumber",
   },
   {
     n: "02",
-    title: "Square blanks",
-    line: "Boards are ripped on the table saw into square blanks, one per stick.",
+    caption: "We just love what we do",
     video: "saw",
   },
   {
     n: "03",
-    title: "The lathe",
-    line: "Each blank is turned to its size's profile: shaft, taper, neck and tip.",
+    caption: "Our goal is to provide drumsticks that feel good, and that can take a lot of rimshots",
     video: "lathe",
   },
-  {
-    n: "04",
-    title: "Laser engraving",
-    line: "The Rimshot logo and the size are burned in by laser, a full tray at a time.",
-    video: "laser",
-  },
-  {
-    n: "05",
-    title: "Lacquer and racks",
-    line: "Sticks are dipped in lacquer and dried on racks, or left natural if you pick no lacquer.",
-    video: "lacquer",
-  },
 ];
+
+/**
+ * Closer under the factory clips. The first sentence stays clear of the size
+ * guide: short taper and an oval tip are not true of every model.
+ */
+export const madeCloser = {
+  title: "What makes our sticks special?",
+  line: "The taper and the tip are what change the feel. This is why our Rimshot sticks feel different compared to other brands. It just feels so good to throw while adding superior durability.",
+  image: "/media/img/5a.webp",
+  alt: "Oval wood tips on a pair of Rimshot 5A hickory drumsticks",
+};
 
 export const nav = [
   { label: "Drumsticks", href: "/shop" },
