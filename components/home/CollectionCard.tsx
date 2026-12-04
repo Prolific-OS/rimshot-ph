@@ -8,6 +8,24 @@ import { useCart } from "@/components/cart/CartProvider";
 import { toLine } from "@/components/cart/AddToCart";
 import { peso } from "@/lib/money";
 
+function detailLine(p: Product, spec: (Product["spec"] & { weight?: number }) | null): string {
+  if (spec) {
+    return `${spec.diameter.toFixed(3)}″ × ${spec.length}″${spec.weight ? ` · ${spec.weight} g` : ""} · ${p.wood}`;
+  }
+  if (p.wood) {
+    const opt = p.options[0];
+    const n = opt.values.length;
+    const noun = opt.name.toLowerCase();
+    return `${p.wood} · ${n} ${noun}${n === 1 ? "" : "s"}`;
+  }
+  const line = p.description
+    .split("\n")
+    .map((s) => s.trim())
+    .find((s) => s && !s.startsWith("•"));
+  if (!line) return "";
+  return line.split(/(?<=[.!])\s/)[0];
+}
+
 const LINE_LABEL: Record<Product["line"], string> = {
   hickory: "High grade hickory",
   signature: "Signature",
@@ -75,13 +93,7 @@ export function CollectionCard({ product: p, rank, kicker }: { product: Product;
           </h3>
           <p className="num shrink-0 text-[17px] sm:text-[19px]">{peso(variant.price_cents)}</p>
         </div>
-        <p className="mt-2 text-[14px] leading-snug text-[var(--muted)] sm:text-[15px]">
-          {spec
-            ? `${spec.diameter.toFixed(3)}″ × ${spec.length}″${spec.weight ? ` · ${spec.weight} g` : ""} · ${p.wood}`
-            : p.wood
-              ? `${p.wood} · ${p.options[0].values.length} ${p.options[0].name.toLowerCase()}s`
-              : p.description.split(/[.!]/)[0]}
-        </p>
+        <p className="mt-2 line-clamp-2 text-[14px] leading-snug text-[var(--muted)] sm:text-[15px]">{detailLine(p, spec)}</p>
 
         <div className="mt-auto flex flex-col gap-2 pt-4 sm:flex-row">
           {p.variants.length > 1 && (
