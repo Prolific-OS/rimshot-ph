@@ -33,15 +33,16 @@ export const marketplaces: Marketplace[] = [
     icon: "/brand/shopee.svg",
   },
   {
+    name: "Lazada",
+    href: "https://www.lazada.com.ph/Rimshot-Drumsticks-225166/?type=brand",
+    handle: "Rimshot Drumsticks",
+    icon: "/brand/lazada.svg",
+  },
+  {
     name: "TikTok Shop",
     href: "https://www.tiktok.com/@rimshotph",
     handle: "@rimshotph",
     icon: "/brand/tiktok.svg",
-  },
-  {
-    name: "Lazada",
-    href: "https://www.lazada.com.ph/Rimshot-Drumsticks-225166/?type=brand",
-    icon: "/brand/lazada.svg",
   },
 ];
 
