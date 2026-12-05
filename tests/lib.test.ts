@@ -51,7 +51,7 @@ describe("stick profile", () => {
 
 describe("third party stores", () => {
   it("lists Shopee, TikTok Shop and Lazada as shops, with socials kept separate", () => {
-    expect(marketplaces.map((m) => m.name)).toEqual(["Shopee", "TikTok Shop", "Lazada"]);
+    expect(marketplaces.map((m) => m.name)).toEqual(["Shopee", "Lazada", "TikTok Shop"]);
     expect(marketplaces.every((m) => m.href.startsWith("https://") && m.icon.startsWith("/brand/"))).toBe(true);
     expect(socials.map((s) => s.label)).toEqual(["Facebook", "Instagram", "TikTok", "YouTube"]);
   });

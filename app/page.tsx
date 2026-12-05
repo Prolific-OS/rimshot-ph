@@ -4,7 +4,7 @@ import { Hero } from "@/components/home/Hero";
 import { MadeInPH } from "@/components/home/MadeInPH";
 import { ResellerForm } from "@/components/home/ResellerForm";
 import { Collection } from "@/components/home/Collection";
-import { StoreList } from "@/components/home/StoreList";
+import { WhereToBuy } from "@/components/home/WhereToBuy";
 import { MobileBar } from "@/components/home/MobileBar";
 import { ArtistRail } from "@/components/home/ArtistRail";
 import { SectionHead } from "@/components/SectionHead";
@@ -13,7 +13,7 @@ import { brands } from "@/data/brands";
 import { getProduct, listProducts } from "@/lib/commerce";
 import { resolveBrand } from "@/lib/brands";
 import { peso } from "@/lib/money";
-import { artists, marketplaces, storeCount, storeRegions } from "@/data/site";
+import { artists, storeCount } from "@/data/site";
 
 export default function Home() {
   const allProducts = listProducts();
@@ -134,40 +134,8 @@ export default function Home() {
             Try them in person at the flagship store in Diliman or at {storeCount - 1} partner music stores, or order
             online.
           </SectionHead>
-          <div className="sec-body grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-14">
-            <StoreList regions={storeRegions} />
-            <div className="flex flex-col gap-4">
-              <p className="label">Online</p>
-              <Link href="/shop" className="card is-link p-6">
-                <p className="display text-[28px] leading-none">rimshot.ph</p>
-                <p className="mt-2 text-[15px] text-[var(--muted)]">Store prices, free shipping over ₱1,500</p>
-                <span className="btn btn-primary mt-5 self-start">Shop drumsticks</span>
-              </Link>
-            </div>
-          </div>
-          <div className="mt-12">
-            <p className="label">3rd party stores</p>
-            <ul className="mt-4 grid gap-4 md:grid-cols-3">
-              {marketplaces.map((m) => (
-                <li key={m.name}>
-                  <a href={m.href} target="_blank" rel="noreferrer" className="card is-link h-full flex-row items-center gap-5 p-6">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[var(--r-sm)] bg-[var(--ink)]">
-                      <Image src={m.icon} alt="" width={24} height={24} />
-                    </span>
-                    <span className="flex-1">
-                      <span className="display block text-[24px] leading-none">
-                        {m.name}
-                        {m.handle ? <span className="text-[var(--muted)]"> {m.handle}</span> : null}
-                      </span>
-                      {m.fact ? <span className="mt-1 block text-[15px] text-[var(--muted)]">{m.fact}</span> : null}
-                    </span>
-                    <span aria-hidden="true" className="text-[var(--hickory)]">
-                      ↗
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <div className="sec-body">
+            <WhereToBuy />
           </div>
         </div>
       </section>
