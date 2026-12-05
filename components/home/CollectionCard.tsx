@@ -21,7 +21,21 @@ const LINE_LABEL: Record<Product["line"], string> = {
  * A shoppable card: the picked size or model swaps the photo when that
  * variant has its own, and the pair goes straight into the cart.
  */
-export function CollectionCard({ product: p, rank, kicker }: { product: Product; rank?: number; kicker?: string }) {
+export function CollectionCard({
+  product: p,
+  rank,
+  badge,
+  kicker,
+  scale,
+}: {
+  product: Product;
+  rank?: number;
+  /** corner tag on the photo, e.g. a size's place on the scale */
+  badge?: string;
+  kicker?: string;
+  /** this size's place on a light-to-heavy list */
+  scale?: { at: number; of: number };
+}) {
   const { add } = useCart();
   const selectId = useId();
   const [vid, setVid] = useState(p.variants[0].id);
@@ -58,9 +72,9 @@ export function CollectionCard({ product: p, rank, kicker }: { product: Product;
             className="opacity-0 transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-100"
           />
         )}
-        {rank !== undefined && (
+        {(rank !== undefined || badge) && (
           <span className="num absolute left-3 top-3 rounded-[var(--r-sm)] bg-black/70 px-2 py-1 text-[13px] tracking-[0.1em] backdrop-blur">
-            #{rank}
+            {badge ?? `#${rank}`}
           </span>
         )}
       </Link>
@@ -82,6 +96,7 @@ export function CollectionCard({ product: p, rank, kicker }: { product: Product;
               ? `${p.wood} · ${p.options[0].values.length} ${p.options[0].name.toLowerCase()}s`
               : p.description.split(/[.!]/)[0]}
         </p>
+        {scale && <WeightMeter at={scale.at} of={scale.of} />}
 
         <div className="mt-auto flex flex-col gap-2 pt-4 sm:flex-row">
           {p.variants.length > 1 && (
@@ -115,5 +130,26 @@ export function CollectionCard({ product: p, rank, kicker }: { product: Product;
         </div>
       </div>
     </article>
+  );
+}
+
+/** rising bars, filled up to this size: reads as light → heavy at a glance */
+function WeightMeter({ at, of }: { at: number; of: number }) {
+  const word = at === 1 ? "Lightest" : at === of ? "Heaviest" : `${at} of ${of}`;
+  return (
+    <div className="mt-3 flex items-end gap-2" role="img" aria-label={`Size ${at} of ${of}, light to heavy`}>
+      <span className="flex items-end gap-[3px]" aria-hidden="true">
+        {Array.from({ length: of }, (_, k) => (
+          <span
+            key={k}
+            className={`w-[5px] rounded-[1px] ${k < at ? "bg-[var(--hickory)]" : "bg-[var(--line-strong)]"}`}
+            style={{ height: `${5 + k * 1.6}px` }}
+          />
+        ))}
+      </span>
+      <span className="label !text-[10.5px] leading-none" aria-hidden="true">
+        {word}
+      </span>
+    </div>
   );
 }

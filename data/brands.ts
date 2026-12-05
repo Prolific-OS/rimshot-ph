@@ -2,7 +2,9 @@
  * The three drumstick lines and the sizing pages they open.
  * A curated view over the catalog. Shop filters still use `line`.
  *
- * ROCK 2BX stays in the shop and off the Rimshot scale.
+ * The Rimshot categories follow the client's list (2026-12-05): drum kit sticks
+ * light to heavy ending on ROCK/2BX, the two kit tools, Psalm 100:1, signature,
+ * marching and merch. The home page collection reads these same sections.
  * The New Era shirt stays under Shop → Merch and off this page.
  * Psalm sizes are drawn from the matching kit spec.
  * Jaguar and Volksticks have no published specs, so those pages are size pickers.
@@ -75,6 +77,7 @@ const KIT: BrandStep[] = [
   step("5B/5BX", "5b-rimshot-drumsticks-hickory", [mode("5B", "5B Wood Tip"), mode("5BX", "5BX")]),
   step("1A", "1a-rimshot-drumsticks-hickory", [mode("1A", "Lacquer")]),
   step("2B", "2b-rimshot-drumsticks-hickory", [mode("2B", "2B")]),
+  step("ROCK/2BX", "rock-2bx-rimshot-drumsticks-hickory", [mode("ROCK 2BX", "ROCK")]),
 ];
 
 const PSALM: BrandStep[] = [
