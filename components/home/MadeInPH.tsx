@@ -5,190 +5,170 @@ import { madeCloser, process } from "@/data/site";
 
 const countLabel = String(process.length).padStart(2, "0");
 
-/** scroll distance per clip while the steps are pinned, in viewport heights */
-const PIN_STEP_VH = 60;
+/** how long each step shows before the next one plays */
+const STEP_MS = 7000;
 
 /**
- * Pinned chapters: on wide screens the steps and the clip hold still, centred
- * under the header, while the three shop clips play in turn. Only the content
- * is pinned (not a full-screen box), so the closer follows right after it with
- * no empty band. If the content is taller than the screen, nothing is pinned and
- * the steps become plain tabs. Phones get a swiped row of clips.
+ * The three shop steps. The section scrolls with the page like any other (no
+ * pinning). On wide screens the steps play in turn by themselves while the
+ * section is on screen, about 7 seconds each; clicking a step jumps to it and
+ * "Pause clips" stops both the clip and the advancing. Phones get a swiped row.
  */
 export function MadeInPH() {
-  const pin = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const top = useRef(0);
+  const sec = useRef<HTMLElement>(null);
   const vids = useRef<Array<HTMLVideoElement | null>>([]);
+  const bar = useRef<HTMLSpanElement>(null);
+  const elapsed = useRef(0);
+  const shownStep = useRef(0);
   const [active, setActive] = useState(0);
-  const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [wide, setWide] = useState(false);
-  const [pinTop, setPinTop] = useState<number | null>(null);
+  const [desk, setDesk] = useState(false);
+  const [reduce, setReduce] = useState(false);
+  const [inView, setInView] = useState(false);
   const [mobileAt, setMobileAt] = useState(0);
-  const pinned = wide && pinTop !== null;
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
-    const set = () => setWide(mq.matches);
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const set = () => {
+      setDesk(wide.matches);
+      setReduce(calm.matches);
+    };
     set();
-    mq.addEventListener("change", set);
-    return () => mq.removeEventListener("change", set);
+    wide.addEventListener("change", set);
+    calm.addEventListener("change", set);
+    return () => {
+      wide.removeEventListener("change", set);
+      calm.removeEventListener("change", set);
+    };
   }, []);
 
-  // pin only when the content fits under the header; centre it in the space left
+  // only run the clips while the section is on screen
   useEffect(() => {
-    if (!wide) return;
-    const measure = () => {
-      const el = stage.current;
-      if (!el) return;
-      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 68;
-      const room = window.innerHeight - header;
-      const h = el.offsetHeight;
-      if (h > room - 16) {
-        top.current = 0;
-        setPinTop(null);
-        return;
-      }
-      top.current = header + (room - h) / 2;
-      setPinTop(top.current);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (stage.current) ro.observe(stage.current);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [wide]);
+    const el = sec.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
+  // step through the clips on a timer; the bar shows how far along the three we are
+  const running = desk && inView && !paused && !reduce;
   useEffect(() => {
-    if (!pinned) return;
-    const on = () => {
-      const el = pin.current;
-      if (!el) return;
-      const distance = (window.innerHeight * PIN_STEP_VH * process.length) / 100;
-      const p = Math.min(1, Math.max(0, (top.current - el.getBoundingClientRect().top) / distance));
-      setProgress(p);
-      setActive(Math.min(process.length - 1, Math.floor(p * process.length)));
+    if (!desk) return;
+    if (shownStep.current !== active) {
+      shownStep.current = active;
+      elapsed.current = 0;
+    }
+    const paint = (t: number) => {
+      if (bar.current) bar.current.style.width = `${((active + t) / process.length) * 100}%`;
     };
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => {
-      window.removeEventListener("scroll", on);
-      window.removeEventListener("resize", on);
-    };
-  }, [pinned]);
-
-  // only the active clip plays on wide screens
-  useEffect(() => {
-    if (!wide) return;
-    vids.current.forEach((v, i) => {
-      if (!v) return;
-      if (i === active && !paused) void v.play().catch(() => {});
-      else v.pause();
-    });
-  }, [active, paused, wide]);
-
-  const jump = (i: number) => {
-    const el = pin.current;
-    if (!pinned || !el) {
-      setActive(i);
+    if (!running) {
+      paint(reduce ? 1 : Math.min(1, elapsed.current / STEP_MS));
       return;
     }
-    const distance = (window.innerHeight * PIN_STEP_VH * process.length) / 100;
-    const start = el.getBoundingClientRect().top + window.scrollY - top.current;
-    window.scrollTo({ top: start + distance * ((i + 0.5) / process.length), behavior: "smooth" });
-  };
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      elapsed.current += now - last;
+      last = now;
+      const t = Math.min(1, elapsed.current / STEP_MS);
+      paint(t);
+      if (t >= 1) {
+        setActive((a) => (a + 1) % process.length);
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [desk, running, active, reduce]);
 
-  const shown = pinned ? progress : (active + 1) / process.length;
+  // only the active clip plays, and only while the section is on screen
+  useEffect(() => {
+    if (!desk) return;
+    vids.current.forEach((v, i) => {
+      if (!v) return;
+      if (i === active && inView && !paused) void v.play().catch(() => {});
+      else v.pause();
+    });
+  }, [active, paused, desk, inView]);
 
   return (
-    <section id="made" aria-labelledby="made-title" className="relative border-t border-[var(--line)] bg-[var(--bg-2)]">
-      <div ref={pin}>
-        <div ref={stage} className={pinned ? "sticky" : undefined} style={pinned ? { top: pinTop ?? 0 } : undefined}>
-          <div className="wrap sec-y grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:items-center lg:gap-16 lg:!py-14">
-            <div>
-              <p className="label">How they&apos;re made</p>
-              <h2 id="made-title" className="display h2 mt-4">
-                Here in the Philippines
-              </h2>
-              {wide ? (
-                <ol className="mt-10 grid gap-1">
-                  {process.map((s, i) => (
-                    <li key={s.n}>
-                      <button
-                        type="button"
-                        onClick={() => jump(i)}
-                        aria-current={i === active ? "step" : undefined}
-                        className={`grid w-full grid-cols-[48px_1fr] items-start gap-x-4 border-t border-[var(--line)] py-4 text-left transition-colors ${
-                          i === active ? "text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--ink-2)]"
-                        }`}
-                      >
-                        <span className="num pt-1 text-[15px]">{s.n}</span>
-                        <span className="block text-[17px] leading-snug">{s.caption}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <MobileSteps paused={paused} onAt={setMobileAt} />
-              )}
-              <div className="mt-5 flex items-center gap-4 lg:mt-6">
-                {wide ? (
-                  <span className="relative h-[2px] flex-1 overflow-hidden rounded bg-[var(--surface-2)]">
-                    <span
-                      className="absolute inset-y-0 left-0 bg-[var(--hickory)] transition-[width] duration-300"
-                      style={{ width: `${shown * 100}%` }}
-                    />
-                  </span>
-                ) : (
-                  <span className="flex flex-1 gap-2" aria-hidden="true">
-                    {process.map((s, i) => (
-                      <span
-                        key={s.n}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${i === mobileAt ? "w-6 bg-[var(--hickory)]" : "w-1.5 bg-[var(--line-strong)]"}`}
-                      />
-                    ))}
-                  </span>
-                )}
-                <button type="button" className="chip !min-h-11 !text-[13px]" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
-                  {paused ? "Play clips" : "Pause clips"}
-                </button>
-              </div>
-            </div>
-
-            {wide && (
-              <div className="ph relative aspect-[16/11] overflow-hidden rounded-[var(--r)]">
-                {process.map((s, i) => (
-                  <video
-                    key={s.video}
-                    ref={(el) => {
-                      vids.current[i] = el;
-                    }}
-                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-                      i === active ? "opacity-100" : "opacity-0"
+    <section ref={sec} id="made" aria-labelledby="made-title" className="relative border-t border-[var(--line)] bg-[var(--bg-2)]">
+      <div className="wrap sec-y grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:items-center lg:gap-16">
+        <div>
+          <p className="label">How they&apos;re made</p>
+          <h2 id="made-title" className="display h2 mt-4">
+            Here in the Philippines
+          </h2>
+          {desk ? (
+            <ol className="mt-10 grid gap-1">
+              {process.map((s, i) => (
+                <li key={s.n}>
+                  <button
+                    type="button"
+                    onClick={() => setActive(i)}
+                    aria-current={i === active ? "step" : undefined}
+                    className={`grid w-full grid-cols-[48px_1fr] items-start gap-x-4 border-t border-[var(--line)] py-4 text-left transition-colors ${
+                      i === active ? "text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--ink-2)]"
                     }`}
-                    src={`/media/video/${s.video}.mp4`}
-                    poster={`/media/video/${s.video}.jpg`}
-                    muted
-                    loop
-                    playsInline
-                    preload={i < 2 ? "auto" : "metadata"}
-                    aria-label={s.caption}
+                  >
+                    <span className="num pt-1 text-[15px]">{s.n}</span>
+                    <span className="block text-[17px] leading-snug">{s.caption}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <MobileSteps paused={paused} onAt={setMobileAt} />
+          )}
+          <div className="mt-5 flex items-center gap-4 lg:mt-6">
+            {desk ? (
+              <span className="relative h-[2px] flex-1 overflow-hidden rounded bg-[var(--surface-2)]">
+                <span ref={bar} className="absolute inset-y-0 left-0 w-0 bg-[var(--hickory)]" />
+              </span>
+            ) : (
+              <span className="flex flex-1 gap-2" aria-hidden="true">
+                {process.map((s, i) => (
+                  <span
+                    key={s.n}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${i === mobileAt ? "w-6 bg-[var(--hickory)]" : "w-1.5 bg-[var(--line-strong)]"}`}
                   />
                 ))}
-                <span className="num absolute bottom-5 right-5 rounded-[var(--r-sm)] bg-black/55 px-3 py-1 text-[15px] backdrop-blur">
-                  {process[active].n} / {countLabel}
-                </span>
-              </div>
+              </span>
             )}
+            <button type="button" className="chip !min-h-11 !text-[13px]" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
+              {paused ? "Play clips" : "Pause clips"}
+            </button>
           </div>
         </div>
-        {/* the scroll room the pinned steps play through */}
-        {pinned && <div aria-hidden="true" style={{ height: `${PIN_STEP_VH * process.length}vh` }} />}
+
+        {desk && (
+          <div className="ph relative aspect-[16/11] overflow-hidden rounded-[var(--r)]">
+            {process.map((s, i) => (
+              <video
+                key={s.video}
+                ref={(el) => {
+                  vids.current[i] = el;
+                }}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                  i === active ? "opacity-100" : "opacity-0"
+                }`}
+                src={`/media/video/${s.video}.mp4`}
+                poster={`/media/video/${s.video}.jpg`}
+                muted
+                loop
+                playsInline
+                preload={i < 2 ? "auto" : "metadata"}
+                aria-label={s.caption}
+              />
+            ))}
+            <span className="num absolute bottom-5 right-5 rounded-[var(--r-sm)] bg-black/55 px-3 py-1 text-[15px] backdrop-blur">
+              {process[active].n} / {countLabel}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="border-t border-[var(--line)]" aria-labelledby="made-special">
