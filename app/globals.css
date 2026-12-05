@@ -459,6 +459,18 @@
     animation-duration: 0.5s;
   }
 
+  /* a soft ring that keeps pointing at the stick tip */
+  @keyframes reticle-ping {
+    0% { transform: scale(0.7); opacity: 0.75; }
+    100% { transform: scale(1.7); opacity: 0; }
+  }
+  .reticle-ping {
+    animation: reticle-ping 2.6s var(--ease) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reticle-ping { animation: none; opacity: 0; }
+  }
+
   .menu-in {
   animation: rise 0.5s var(--ease) both;
 }

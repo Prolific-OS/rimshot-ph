@@ -149,8 +149,9 @@ export const process = [
 export const madeCloser = {
   title: "What makes our sticks special?",
   line: "The taper and the tip are what change the feel. This is why our Rimshot sticks feel different compared to other brands. It just feels so good to throw while adding superior durability.",
-  image: "/media/img/5a.webp",
-  alt: "Oval wood tips on a pair of Rimshot 5A hickory drumsticks",
+  /** the real 5A photo, relit in studio light with Higgsfield (2026-12-05); print and tips unchanged */
+  image: "/media/img/5a-tips-studio.webp",
+  alt: "A pair of Rimshot 5A hickory drumsticks with the RIMSHOT print, their oval tips lit in warm studio light",
 };
 
 export const nav = [
