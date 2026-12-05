@@ -54,8 +54,9 @@ export function ArtistRail({ artists }: { artists: Artist[] }) {
   };
 
   return (
-    <div className="mt-12">
-      <div className="mb-4 flex items-center justify-end gap-2">
+    <div className="mt-8 sm:mt-12">
+      {/* phones swipe the row, so the arrows are for wider screens */}
+      <div className="mb-4 hidden items-center justify-end gap-2 sm:flex">
         <button
           type="button"
           aria-label="Previous artists"

@@ -18,6 +18,7 @@
   --r: 6px;
   --gutter: clamp(20px, 4.2vw, 64px);
   --header-h: 68px;
+  --sec-y: clamp(64px, 7vw, 112px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
 }
@@ -88,18 +89,22 @@
     margin-inline: auto;
   }
 
+  /* one vertical rhythm for every section: 64px on phones, ~100px on a laptop, 112px max.
+     Sections size to their content; none is stretched to a full screen. */
+  .sec,
+  .sec-y {
+    padding-block: var(--sec-y);
+  }
   .sec {
     position: relative;
-    padding-block: clamp(80px, 10vw, 136px);
   }
 
-  @media (min-width: 900px) {
-    .screen {
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+  /* section head: label, title, then the supporting line under it */
+  .sec-head .h2 {
+    text-wrap: balance;
+  }
+  .sec-body {
+    margin-top: clamp(36px, 4vw, 56px);
   }
 
   /* phones: instant taps, no text selection on controls, press feedback on cards */
