@@ -69,9 +69,14 @@ const CHAPTERS = [
   },
 ];
 
-/** `still` renders one frame of the timeline with no text (used to make teaser images). */
-export function Experience({ still }: { still?: number } = {}) {
-  const wrap = useRef<HTMLDivElement>(null);
+/**
+ * `still` renders one frame of the timeline with no text (used to make teaser images).
+ * `embedded` is for a section of another page (the home page): three.js only loads
+ * once the section is a screen or so away, and the first title is an h2, not the h1.
+ */
+export function Experience({ still, embedded = false, id }: { still?: number; embedded?: boolean; id?: string } = {}) {
+  const wrap = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(!embedded);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<RimshotScene | null>(null);
   const [ready, setReady] = useState(false);
@@ -84,8 +89,19 @@ export function Experience({ still }: { still?: number } = {}) {
   const [stamp, setStamp] = useState(0);
   const reticle = useRef<HTMLDivElement>(null);
 
+  // embedded: start loading when the section is within about a screen and a half
+  useEffect(() => {
+    if (near) return;
+    const el = wrap.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "150% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+
   // build the scene once fonts are in (the mark is drawn with them)
   useEffect(() => {
+    if (!near) return;
     let cancelled = false;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     (async () => {
@@ -116,7 +132,7 @@ export function Experience({ still }: { still?: number } = {}) {
       scene.current?.dispose();
       scene.current = null;
     };
-  }, []);
+  }, [near]);
 
   // scroll → timeline
   useEffect(() => {
@@ -175,7 +191,13 @@ export function Experience({ still }: { still?: number } = {}) {
   }
 
   return (
-    <div ref={wrap} className="relative" style={{ height: `${CHAPTER_COUNT * 100}svh` }}>
+    <section
+      ref={wrap}
+      id={id}
+      aria-labelledby="ch-0"
+      className={`relative ${embedded ? "border-t border-[var(--line)] bg-[#0b0b0b]" : ""}`}
+      style={{ height: `${CHAPTER_COUNT * 100}svh` }}
+    >
       {/* the pinned stage */}
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <canvas
@@ -256,7 +278,7 @@ export function Experience({ still }: { still?: number } = {}) {
           </div>
         )}
 
-        {!failed && <Loader pct={Math.round((loaded / 4) * 92 + (ready ? 8 : 0))} done={ready} />}
+        {!failed && <Loader pct={Math.round((loaded / 4) * 92 + (ready ? 8 : 0))} done={ready} eager={!embedded} />}
 
         {/* chapter rail */}
         <nav aria-label="Chapters" className="absolute right-[var(--gutter)] top-1/2 z-10 hidden -translate-y-1/2 lg:block">
@@ -345,10 +367,14 @@ export function Experience({ still }: { still?: number } = {}) {
                   {c.n && <span className="num mr-3">{c.n}</span>}
                   {c.label}
                 </p>
-                {i === 0 ? (
+                {i === 0 && !embedded ? (
                   <h1 id={`ch-${i}`} className="display relative mt-3 text-[42px] lg:mt-4 lg:text-[clamp(46px,6.2vw,96px)]">
                     <Words text={c.title} on={i === active && ready} />
                   </h1>
+                ) : i === 0 ? (
+                  <h2 id={`ch-${i}`} className="display relative mt-3 text-[42px] lg:mt-4 lg:text-[clamp(46px,6.2vw,96px)]">
+                    <Words text={c.title} on={i === active && ready} />
+                  </h2>
                 ) : (
                   <h2 id={`ch-${i}`} className="display relative mt-3 text-[34px] lg:mt-4 lg:text-[clamp(38px,4.4vw,68px)]">
                     <Words text={c.title} on={i === active} />
@@ -371,7 +397,7 @@ export function Experience({ still }: { still?: number } = {}) {
           </article>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -437,7 +463,7 @@ function Words({ text, on }: { text: string; on: boolean }) {
 }
 
 /** branded loading screen: the crosshair draws itself while the scene loads */
-function Loader({ pct, done }: { pct: number; done: boolean }) {
+function Loader({ pct, done, eager }: { pct: number; done: boolean; eager: boolean }) {
   return (
     <div
       aria-live="polite"
@@ -450,7 +476,7 @@ function Loader({ pct, done }: { pct: number; done: boolean }) {
           <path d="M32 1v18M32 45v18M1 32h18M45 32h18" pathLength={1} className="draw d3" strokeWidth="1.6" />
           <circle cx="32" cy="32" r="2.2" fill="#dcbd8f" stroke="none" />
         </svg>
-        <Image src="/brand/logo-wordmark.png" alt="Rimshot Drumsticks" width={1384} height={468} priority className="mt-8 h-9 w-auto" />
+        <Image src="/brand/logo-wordmark.png" alt="Rimshot Drumsticks" width={1384} height={468} priority={eager} className="mt-8 h-9 w-auto" />
         <div className="mt-6 h-px w-48 overflow-hidden bg-[var(--line)]">
           <div className="h-full bg-[var(--hickory)] transition-[width] duration-500" style={{ width: `${pct}%` }} />
         </div>

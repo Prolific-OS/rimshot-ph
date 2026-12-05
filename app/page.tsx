@@ -9,6 +9,7 @@ import { Collection } from "@/components/home/Collection";
 import { StoreList } from "@/components/home/StoreList";
 import { MobileBar } from "@/components/home/MobileBar";
 import { ArtistRail } from "@/components/home/ArtistRail";
+import { Experience } from "@/components/three/Experience";
 import { brands } from "@/data/brands";
 import { getProduct, listProducts, sticksWithSpecs } from "@/lib/commerce";
 import { peso } from "@/lib/money";
@@ -103,35 +104,6 @@ export default function Home() {
       </section>
 
       <MadeInPH />
-
-      {/* teaser for the 3D page (frame rendered from the 3D scene itself) */}
-      <section aria-labelledby="in3d-title" className="relative isolate flex min-h-[100svh] items-center overflow-hidden border-t border-[var(--line)]">
-        <Link href="/3d" aria-hidden="true" tabIndex={-1} className="ph group absolute inset-0 -z-10">
-          <Image
-            src="/media/img/3d-rimshot.webp"
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover object-[70%_50%] transition-transform duration-[1.2s] group-hover:scale-[1.03]"
-          />
-        </Link>
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0b0b0b_0%,rgb(11_11_11/0.85)_30%,rgb(11_11_11/0)_62%)] max-md:bg-[linear-gradient(0deg,#0b0b0b_8%,rgb(11_11_11/0.75)_45%,rgb(11_11_11/0)_75%)]" />
-        <div className="wrap max-md:mt-auto max-md:pb-16">
-          <div className="max-w-[520px]">
-            <p className="label !text-[var(--hickory)]">Rimshot in 3D</p>
-            <h2 id="in3d-title" className="display h2 mt-4">
-              The 5A, built and played in 3D
-            </h2>
-            <p className="lede mt-5">
-              Scroll a hickory blank through the lathe, the pad print and the lacquer, then play a rimshot on the snare.
-              Built from the real 0.580″ by 16″ spec.
-            </p>
-            <Link href="/3d" className="btn btn-primary mt-8">
-              Watch the 5A in 3D <span className="arrow">→</span>
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {/* colours */}
       <section id="colours" aria-label="5A colours" className="sec screen">
@@ -272,6 +244,9 @@ export default function Home() {
           <ResellerForm />
         </div>
       </section>
+
+      {/* the full 3D story closes the page: blank → lathe → pad print → lacquer → rimshot → the mark */}
+      <Experience embedded id="experience" />
 
       <MobileBar />
     </>

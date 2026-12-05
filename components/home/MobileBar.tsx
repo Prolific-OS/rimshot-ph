@@ -21,7 +21,7 @@ export function MobileBar() {
       entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
       setBlocked(seen.size > 0);
     });
-    document.querySelectorAll("#artists, #resell, footer").forEach((el) => io.observe(el));
+    document.querySelectorAll("#artists, #resell, #experience, footer").forEach((el) => io.observe(el));
     return () => {
       window.removeEventListener("scroll", onScroll);
       io.disconnect();
