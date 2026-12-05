@@ -9,6 +9,7 @@ import { Collection } from "@/components/home/Collection";
 import { StoreList } from "@/components/home/StoreList";
 import { MobileBar } from "@/components/home/MobileBar";
 import { ArtistRail } from "@/components/home/ArtistRail";
+import { SectionHead } from "@/components/SectionHead";
 import { Experience } from "@/components/three/Experience";
 import { brands } from "@/data/brands";
 import { getProduct, listProducts, sticksWithSpecs } from "@/lib/commerce";
@@ -25,20 +26,15 @@ export default function Home() {
       <Hero />
 
       {/* the three lines. Each card opens that brand's sizing page. */}
-      <section id="lines" aria-labelledby="lines-title" className="sec screen">
+      <section id="lines" aria-labelledby="lines-title" className="sec">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 id="lines-title" className="display h2 max-w-[12ch]">
-              Three lines of drumsticks
-            </h2>
-            <p className="lede md:max-w-[30em]">
-              Rimshot, Jaguar and Volksticks.{" "}
-              <Link href="/shop" className="ul whitespace-nowrap text-[var(--ink)]">
-                Shop online here
-              </Link>
-            </p>
-          </div>
-          <ul className="snap-rail -mx-[var(--gutter)] mt-10 gap-3 px-[var(--gutter)] sm:mx-0 sm:mt-12 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-3">
+          <SectionHead id="lines-title" label="Drumsticks" title="Three lines of drumsticks">
+            Rimshot, Jaguar and Volksticks.{" "}
+            <Link href="/shop" className="ul whitespace-nowrap text-[var(--ink)]">
+              Shop online here
+            </Link>
+          </SectionHead>
+          <ul className="sec-body snap-rail -mx-[var(--gutter)] gap-3 px-[var(--gutter)] sm:mx-0 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-cols-3">
             {brands.map((b) => (
               <li key={b.id} className="w-[78%] sm:w-auto">
                 <Link href={`/lines/${b.id}`} className="card h-full">
@@ -66,38 +62,22 @@ export default function Home() {
       {/* shoppable collection */}
       <section id="collection" aria-labelledby="collection-title" className="sec border-t border-[var(--line)] bg-[var(--bg-2)]">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="label">Shop</p>
-              <h2 id="collection-title" className="display h2 mt-4">
-                The Rimshot collection
-              </h2>
-            </div>
-            <p className="lede md:max-w-[30em]">
-              Pick a size or model on any card and add it straight to your cart. Orders over ₱1,500 ship free.
-            </p>
-          </div>
-          <div className="mt-10">
+          <SectionHead id="collection-title" label="Shop" title="The Rimshot collection">
+            Pick a size or model on any card and add it straight to your cart. Orders over ₱1,500 ship free.
+          </SectionHead>
+          <div className="sec-body">
             <Collection products={allProducts} />
           </div>
         </div>
       </section>
 
       {/* size finder */}
-      <section id="sizes" aria-labelledby="sizes-title" className="sec screen border-t border-[var(--line)]">
+      <section id="sizes" aria-labelledby="sizes-title" className="sec border-t border-[var(--line)]">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="label">Size guide</p>
-              <h2 id="sizes-title" className="display h2 mt-4">
-                {sticks.length} stick sizes, drawn to scale
-              </h2>
-            </div>
-            <p className="lede md:max-w-[28em]">
-              Pick a size to see its length, diameter and weight next to the 5A, the size most drummers start with.
-            </p>
-          </div>
-          <div className="mt-12">
+          <SectionHead id="sizes-title" label="Size guide" title={`${sticks.length} stick sizes, drawn to scale`}>
+            Pick a size to see its length, diameter and weight next to the 5A, the size most drummers start with.
+          </SectionHead>
+          <div className="sec-body">
             <StickFinder sticks={sticks} />
           </div>
         </div>
@@ -106,7 +86,7 @@ export default function Home() {
       <MadeInPH />
 
       {/* colours */}
-      <section id="colours" aria-label="5A colours" className="sec screen">
+      <section id="colours" aria-label="5A colours" className="sec">
         <div className="wrap">
           <Colours product={fiveA} />
         </div>
@@ -115,18 +95,10 @@ export default function Home() {
       {/* artists: one sideways row, because the roster is long */}
       <section id="artists" aria-labelledby="artists-title" className="sec border-t border-[var(--line)] bg-[var(--bg-2)]">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="label">Artists</p>
-              <h2 id="artists-title" className="display h2 mt-4">
-                Played by OPM drummers
-              </h2>
-            </div>
-            <p className="lede md:max-w-[28em]">
-              Three of them designed their own Rimshot stick. Each sells at ₱650 a pair.
-            </p>
-          </div>
-          <ul className="mt-10 grid border-b border-[var(--line)] md:grid-cols-3 md:gap-x-10">
+          <SectionHead id="artists-title" label="Artists" title="Played by OPM drummers">
+            Three of them designed their own Rimshot stick. Each sells at ₱650 a pair.
+          </SectionHead>
+          <ul className="sec-body grid border-b border-[var(--line)] md:grid-cols-3 md:gap-x-10">
             {["chi-evora-signature-rimshot-drumsticks-hickory", "genson-viloria-signature-sticks", "mar-dizon-signature-sticks"].map(
               (slug) => {
                 const p = getProduct(slug)!;
@@ -142,7 +114,10 @@ export default function Home() {
                           {p.spec!.diameter.toFixed(3)}″ · {p.spec!.length}″ · {p.spec!.weight} g
                         </span>
                       </span>
-                      <span className="ul label !text-[13px] !text-[var(--ink)]">See the stick</span>
+                      <span className="ul label !text-[13px] !text-[var(--ink)] max-sm:hidden">See the stick</span>
+                      <span aria-hidden="true" className="text-[20px] text-[var(--hickory)] sm:hidden">
+                        →
+                      </span>
                     </Link>
                   </li>
                 );
@@ -154,7 +129,7 @@ export default function Home() {
       </section>
 
       {/* type moment over a DrumFest photograph */}
-      <section aria-labelledby="fresh-title" className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
+      <section aria-labelledby="fresh-title" className="relative isolate flex min-h-[78svh] items-end overflow-hidden lg:min-h-[100svh]">
         <Image
           src="/media/img/drumfest-sticks-2.webp"
           alt="Rimshot sticks laid out on blue cloth at DrumFest"
@@ -163,7 +138,7 @@ export default function Home() {
           className="-z-10 object-cover"
         />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0b0b0b] via-[rgb(11_11_11/0.35)] to-[rgb(11_11_11/0.15)]" />
-        <div className="wrap pb-20 pt-40">
+        <div className="wrap sec-y !pt-40">
           <h2 id="fresh-title" className="display text-[clamp(64px,13vw,220px)] leading-[0.86]">
             Freshly made
             <br />
@@ -176,18 +151,13 @@ export default function Home() {
       </section>
 
       {/* where to buy */}
-      <section id="stores" aria-labelledby="stores-title" className="sec screen">
+      <section id="stores" aria-labelledby="stores-title" className="sec">
         <div className="wrap">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 id="stores-title" className="display h2 max-w-[14ch]">
-              Where to buy Rimshot sticks
-            </h2>
-            <p className="lede md:max-w-[28em]">
-              Try them in person at the flagship store in Diliman or at {storeCount - 1} partner music stores, or order
-              online.
-            </p>
-          </div>
-          <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-14">
+          <SectionHead id="stores-title" label="Stores" title="Where to buy Rimshot sticks">
+            Try them in person at the flagship store in Diliman or at {storeCount - 1} partner music stores, or order
+            online.
+          </SectionHead>
+          <div className="sec-body grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-14">
             <StoreList regions={storeRegions} />
             <div className="flex flex-col gap-4">
               <p className="label">Online</p>
@@ -227,7 +197,7 @@ export default function Home() {
 
       {/* reseller band */}
       <section id="resell" aria-labelledby="resell-title" className="bg-[var(--signal)] text-[#0b0b0b]">
-        <div className="wrap grid gap-12 py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16 lg:py-32">
+        <div className="wrap sec-y grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16">
           <div>
             <p className="label !text-black/60">Sell our sticks</p>
             <h2 id="resell-title" className="display h2 mt-4">

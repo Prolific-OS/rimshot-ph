@@ -67,7 +67,7 @@ export function MadeInPH() {
     <section id="made" aria-labelledby="made-title" className="relative border-t border-[var(--line)] bg-[var(--bg-2)]">
       <div ref={pin} className="lg:h-[300vh] motion-reduce:lg:h-auto">
         <div className="lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:items-center motion-reduce:lg:static motion-reduce:lg:h-auto">
-          <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-12 py-24 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:items-center lg:gap-16 lg:py-0">
+          <div className="wrap sec-y grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:items-center lg:gap-16 lg:py-0">
             <div>
               <p className="label">How they&apos;re made</p>
               <h2 id="made-title" className="display h2 mt-4">
@@ -136,7 +136,7 @@ export function MadeInPH() {
       </div>
 
       <div className="border-t border-[var(--line)]" aria-labelledby="made-special">
-        <div className="wrap grid gap-10 py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16 lg:py-32">
+        <div className="wrap sec-y grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16">
           <div>
             <h3 id="made-special" className="display h2">
               {madeCloser.title}
