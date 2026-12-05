@@ -33,15 +33,16 @@ export const marketplaces: Marketplace[] = [
     icon: "/brand/shopee.svg",
   },
   {
+    name: "Lazada",
+    href: "https://www.lazada.com.ph/Rimshot-Drumsticks-225166/?type=brand",
+    handle: "Rimshot Drumsticks",
+    icon: "/brand/lazada.svg",
+  },
+  {
     name: "TikTok Shop",
     href: "https://www.tiktok.com/@rimshotph",
     handle: "@rimshotph",
     icon: "/brand/tiktok.svg",
-  },
-  {
-    name: "Lazada",
-    href: "https://www.lazada.com.ph/Rimshot-Drumsticks-225166/?type=brand",
-    icon: "/brand/lazada.svg",
   },
 ];
 
@@ -54,13 +55,13 @@ export const storeRegions: Array<{ region: string; stores: Store[] }> = [
   {
     region: "Metro Manila",
     stores: [
-      { name: "Rimshot Flagship Store", area: "Joint Venture, Sct. Rallos, Diliman, Quezon City" },
+      { name: "Rimshot Flagship Store", area: "Joint Venture, 2 Sct. Rallos, Diliman, Quezon City" },
       { name: "Guitar Player", area: "SM North EDSA, Quezon City" },
       { name: "GTRS Music Store", area: "LRT Caloocan Mall, Caloocan" },
       { name: "Guitar Player", area: "Century Mall, Makati" },
       { name: "Guitar Player", area: "Greenhills Mall, San Juan" },
-      { name: "AA Music Studio", area: "Bodoni St, 4th Estate, Parañaque" },
-      { name: "Balarak Music Shop", area: "San Jose, Daniel Fajardo, Las Piñas" },
+      { name: "AA Music Studio", area: "50 Bodoni St, Area 3, 4th Estate, Parañaque" },
+      { name: "Balarak Music Shop", area: "852 San Jose, Daniel Fajardo, Las Piñas" },
     ],
   },
   {
@@ -73,11 +74,11 @@ export const storeRegions: Array<{ region: string; stores: Store[] }> = [
   },
   {
     region: "Visayas",
-    stores: [{ name: "CJ Musical Instruments", area: "Salazar cor. P. Burgos, Tacloban" }],
+    stores: [{ name: "CJ Musical Instruments", area: "Brgy 22, Salazar Corner P. Burgos, Tacloban" }],
   },
   {
     region: "Mindanao",
-    stores: [{ name: "Techno Core Davao", area: "General Luna, Poblacion, Davao City" }],
+    stores: [{ name: "Techno Core Davao", area: "479 General Luna, Poblacion, Davao City" }],
   },
 ];
 
