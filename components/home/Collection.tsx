@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import type { ResolvedSection } from "@/lib/brands";
 import { StickProfile } from "@/components/StickProfile";
 import { AddToCart } from "@/components/cart/AddToCart";
@@ -78,41 +78,12 @@ export function Collection({ sections, total }: { sections: ResolvedSection[]; t
   );
 }
 
-/** drum kit sticks in the client's order, light to heavy, then the two kit tools */
+/** drum kit sticks in the client's order, light to heavy (the cards are numbered and carry the meter), then the two kit tools */
 function KitPanel({ kit, others }: { kit: ResolvedSection; others: ResolvedSection }) {
   const n = kit.steps.length;
   return (
     <>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-        <div className="min-w-0">
-          <p className="label flex items-center gap-3 !text-[12px]">
-            <span>Light</span>
-            <span aria-hidden="true" className="relative h-px w-16 bg-gradient-to-r from-[var(--line-strong)] to-[var(--hickory)] sm:w-28">
-              <span className="absolute -right-[3px] -top-[3px] h-[7px] w-[7px] rotate-45 border-r border-t border-[var(--hickory)]" />
-            </span>
-            <span className="!text-[var(--hickory)]">Heavy</span>
-          </p>
-          <p className="mt-3 text-[15px] leading-relaxed text-[var(--ink-2)]">
-            {kit.steps.map((s, i) => (
-              <Fragment key={s.label}>
-                {/* the spaces are the line-break points between sizes on a phone */}
-                {i > 0 && (
-                  <>
-                    {" "}
-                    <span aria-hidden="true" className="text-[var(--muted)]">
-                      ›
-                    </span>{" "}
-                  </>
-                )}
-                <span className="whitespace-nowrap">{s.label}</span>
-              </Fragment>
-            ))}
-          </p>
-        </div>
-        <p className="label shrink-0 !text-[11px] sm:hidden">Swipe for heavier sizes →</p>
-      </div>
-
-      <ul className={`${ROW} mt-6 lg:grid-cols-4`} aria-label="Drum kit sticks, light to heavy">
+      <ul className={`${ROW} lg:grid-cols-4`} aria-label="Drum kit sticks, light to heavy">
         {kit.steps.map((s, i) => (
           <li key={s.product.slug} className="deal w-[68%] sm:w-auto" style={{ animationDelay: `${i * 40}ms` }}>
             <CollectionCard product={s.product} badge={String(i + 1).padStart(2, "0")} scale={{ at: i + 1, of: n }} />
