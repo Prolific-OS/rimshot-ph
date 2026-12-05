@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Hero } from "@/components/home/Hero";
 import { MadeInPH } from "@/components/home/MadeInPH";
-import { Colours } from "@/components/home/Colours";
 import { ResellerForm } from "@/components/home/ResellerForm";
 import { Collection } from "@/components/home/Collection";
 import { StoreList } from "@/components/home/StoreList";
@@ -19,7 +18,6 @@ import { artists, marketplaces, storeCount, storeRegions } from "@/data/site";
 export default function Home() {
   const allProducts = listProducts();
   const rimshot = resolveBrand("rimshot")!;
-  const fiveA = getProduct("5a-5ax-rimshot-drumsticks-hickory")!;
 
   return (
     <>
@@ -70,13 +68,6 @@ export default function Home() {
       </section>
 
       <MadeInPH />
-
-      {/* colours */}
-      <section id="colours" aria-label="5A colours" className="sec">
-        <div className="wrap">
-          <Colours product={fiveA} />
-        </div>
-      </section>
 
       {/* artists: one sideways row, because the roster is long */}
       <section id="artists" aria-labelledby="artists-title" className="sec border-t border-[var(--line)] bg-[var(--bg-2)]">
