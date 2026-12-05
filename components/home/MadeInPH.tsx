@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { madeCloser, process } from "@/data/site";
 
@@ -96,7 +97,7 @@ export function MadeInPH() {
 
   return (
     <section ref={sec} id="made" aria-labelledby="made-title" className="relative border-t border-[var(--line)] bg-[var(--bg-2)]">
-      <div className="wrap sec-y grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:items-center lg:gap-16">
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-10 pb-[clamp(56px,6vw,96px)] pt-[var(--sec-y)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:items-center lg:gap-16">
         <div>
           <p className="label">How they&apos;re made</p>
           <h2 id="made-title" className="display h2 mt-4">
@@ -171,25 +172,17 @@ export function MadeInPH() {
         )}
       </div>
 
-      <div className="border-t border-[var(--line)]" aria-labelledby="made-special">
-        <div className="wrap sec-y grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16">
-          <div>
-            <h3 id="made-special" className="display h2">
+      {/* the second half of the same story, mirrored: the photo left, the words right */}
+      <div role="group" aria-labelledby="made-special" className="wrap pb-[var(--sec-y)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16">
+          <div className="lg:order-2">
+            <p className="label">The feel</p>
+            <h3 id="made-special" className="display mt-4 text-[clamp(36px,3.8vw,60px)] leading-[0.95]">
               {madeCloser.title}
             </h3>
             <p className="lede mt-5">{madeCloser.line}</p>
           </div>
-          {/* Square 5A photo, framed on the oval tips in the upper right. */}
-          <div
-            role="img"
-            aria-label={madeCloser.alt}
-            className="aspect-[7/5] rounded-[var(--r)] bg-[#0d0d0d] bg-no-repeat"
-            style={{
-              backgroundImage: `url(${madeCloser.image})`,
-              backgroundSize: "auto 280%",
-              backgroundPosition: "100% 0%",
-            }}
-          />
+          <TipPhoto />
         </div>
       </div>
     </section>
@@ -254,5 +247,48 @@ function MobileSteps({ paused, onAt }: { paused: boolean; onAt: (i: number) => v
         </li>
       ))}
     </ol>
+  );
+}
+
+/** where the lower stick's oval tip sits in the photo, in % of its width and height */
+const TIP = { x: 91.5, y: 17.3 };
+/** where the label hangs, in the dark space right of the sticks */
+const TIP_LABEL_Y = 53;
+
+/** the relit 5A pair with the brand's crosshair on the oval tip */
+function TipPhoto() {
+  return (
+    <figure className="relative overflow-hidden rounded-[var(--r)] bg-[#0b0b0b] lg:order-1">
+      <div className="relative aspect-[4/3]">
+        <Image src={madeCloser.image} alt={madeCloser.alt} fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
+
+        {/* crosshair on the tip: the Rimshot mark, pointing at what changes the feel */}
+        <div aria-hidden="true" className="pointer-events-none absolute" style={{ left: `${TIP.x}%`, top: `${TIP.y}%` }}>
+          <div className="relative -translate-x-1/2 -translate-y-1/2">
+            <span className="reticle-ping absolute inset-0 rounded-full border border-[var(--hickory)]" />
+            <svg viewBox="0 0 64 64" fill="none" className="block h-[clamp(52px,6.2vw,84px)] w-[clamp(52px,6.2vw,84px)]">
+              <circle cx="32" cy="32" r="21" stroke="#f3f1ec" strokeWidth="1.2" />
+              <circle cx="32" cy="32" r="13" stroke="#dcbd8f" strokeWidth="1" strokeDasharray="2 3" />
+              <path d="M32 2v14M32 48v14M2 32h14M48 32h14" stroke="#f3f1ec" strokeWidth="1.4" />
+              <circle cx="32" cy="32" r="2.4" fill="#dcbd8f" />
+            </svg>
+          </div>
+        </div>
+
+        {/* a thin line down from the tip to its label */}
+        <span
+          aria-hidden="true"
+          className="absolute w-px bg-gradient-to-b from-[var(--hickory)] to-[rgb(220_189_143/0.35)]"
+          style={{ left: `${TIP.x}%`, top: `calc(${TIP.y}% + clamp(28px, 3.3vw, 44px))`, height: `calc(${TIP_LABEL_Y - TIP.y}% - clamp(28px, 3.3vw, 44px))` }}
+        />
+        <figcaption
+          className="absolute -translate-x-full pr-3 text-right"
+          style={{ left: `calc(${TIP.x}% + 1px)`, top: `${TIP_LABEL_Y}%` }}
+        >
+          <span className="label block !text-[11px] !text-[var(--hickory)] sm:!text-[12px]">Oval tip</span>
+          <span className="mt-1 block whitespace-nowrap text-[12px] text-[var(--ink-2)] sm:text-[13px]">Turned on our lathe</span>
+        </figcaption>
+      </div>
+    </figure>
   );
 }
