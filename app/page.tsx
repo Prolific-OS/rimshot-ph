@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Hero } from "@/components/home/Hero";
-import { StickFinder } from "@/components/home/StickFinder";
 import { MadeInPH } from "@/components/home/MadeInPH";
 import { Colours } from "@/components/home/Colours";
 import { ResellerForm } from "@/components/home/ResellerForm";
@@ -12,13 +11,12 @@ import { ArtistRail } from "@/components/home/ArtistRail";
 import { SectionHead } from "@/components/SectionHead";
 import { Experience } from "@/components/three/Experience";
 import { brands } from "@/data/brands";
-import { getProduct, listProducts, sticksWithSpecs } from "@/lib/commerce";
+import { getProduct, listProducts } from "@/lib/commerce";
 import { resolveBrand } from "@/lib/brands";
 import { peso } from "@/lib/money";
 import { artists, marketplaces, storeCount, storeRegions } from "@/data/site";
 
 export default function Home() {
-  const sticks = sticksWithSpecs();
   const allProducts = listProducts();
   const rimshot = resolveBrand("rimshot")!;
   const fiveA = getProduct("5a-5ax-rimshot-drumsticks-hickory")!;
@@ -64,23 +62,9 @@ export default function Home() {
       {/* shoppable collection */}
       <section id="collection" aria-labelledby="collection-title" className="sec border-t border-[var(--line)] bg-[var(--bg-2)]">
         <div className="wrap">
-          <SectionHead id="collection-title" label="Shop" title="The Rimshot collection">
-            Pick a size or model on any card and add it straight to your cart. Orders over ₱1,500 ship free.
-          </SectionHead>
+          <SectionHead id="collection-title" label="Shop" title="The Rimshot collection" />
           <div className="sec-body">
             <Collection sections={rimshot.sections} total={allProducts.length} />
-          </div>
-        </div>
-      </section>
-
-      {/* size finder */}
-      <section id="sizes" aria-labelledby="sizes-title" className="sec border-t border-[var(--line)]">
-        <div className="wrap">
-          <SectionHead id="sizes-title" label="Size guide" title={`${sticks.length} stick sizes, drawn to scale`}>
-            Pick a size to see its length, diameter and weight next to the 5A, the size most drummers start with.
-          </SectionHead>
-          <div className="sec-body">
-            <StickFinder sticks={sticks} />
           </div>
         </div>
       </section>
