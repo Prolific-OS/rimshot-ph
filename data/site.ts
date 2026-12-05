@@ -155,7 +155,7 @@ export const madeCloser = {
 
 export const nav = [
   { label: "Drumsticks", href: "/shop" },
-  { label: "Sizes", href: "/#sizes" },
+  { label: "Sizes", href: "/lines/rimshot" },
   { label: "How they're made", href: "/#made" },
   { label: "3D Experience", href: "/3d" },
   { label: "Artists", href: "/#artists" },

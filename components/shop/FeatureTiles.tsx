@@ -7,16 +7,16 @@ import { StickProfile } from "@/components/StickProfile";
 const FIVE_A = { diameter: 0.58, length: 16, tip: "oval" as const, taper: "medium" as const };
 const TWO_B = { diameter: 0.63, length: 16.3, tip: "oval" as const, taper: "medium" as const };
 
-/** Wide grid tile that sends undecided drummers to the to-scale size guide. */
+/** Wide grid tile that sends undecided drummers to the Rimshot sizing page (every kit size to scale). */
 export function SizeGuideTile() {
   return (
     <Link
-      href="/#sizes"
+      href="/lines/rimshot"
       className="card group flex h-full min-h-[340px] flex-col justify-between bg-[linear-gradient(160deg,#1d1a15_0%,#141414_55%)] p-6 sm:p-8"
     >
       <div className="max-w-[30em]">
         <p className="label !text-[var(--hickory)]">Size guide</p>
-        <p className="display mt-3 text-[clamp(32px,3vw,46px)] leading-[0.95]">13 stick sizes, drawn to scale</p>
+        <p className="display mt-3 text-[clamp(32px,3vw,46px)] leading-[0.95]">Every kit size, light to heavy</p>
         <p className="mt-3 text-[16px] text-[var(--ink-2)]">
           Compare length, diameter and weight against the 5A before you pick a pair.
         </p>
