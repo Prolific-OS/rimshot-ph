@@ -13,12 +13,14 @@ import { SectionHead } from "@/components/SectionHead";
 import { Experience } from "@/components/three/Experience";
 import { brands } from "@/data/brands";
 import { getProduct, listProducts, sticksWithSpecs } from "@/lib/commerce";
+import { resolveBrand } from "@/lib/brands";
 import { peso } from "@/lib/money";
 import { artists, marketplaces, storeCount, storeRegions } from "@/data/site";
 
 export default function Home() {
   const sticks = sticksWithSpecs();
   const allProducts = listProducts();
+  const rimshot = resolveBrand("rimshot")!;
   const fiveA = getProduct("5a-5ax-rimshot-drumsticks-hickory")!;
 
   return (
@@ -66,7 +68,7 @@ export default function Home() {
             Pick a size or model on any card and add it straight to your cart. Orders over ₱1,500 ship free.
           </SectionHead>
           <div className="sec-body">
-            <Collection products={allProducts} />
+            <Collection sections={rimshot.sections} total={allProducts.length} />
           </div>
         </div>
       </section>

@@ -26,7 +26,7 @@ describe("brand sizing pages", () => {
   it("orders the Rimshot kit scale as listed, with 5AB Fusion as one size", () => {
     const kit = page("rimshot").sections.find((s) => s.id === "kit")!;
     expect(kit.kind).toBe("scale");
-    expect(kit.steps.map((s) => s.label)).toEqual(["7A/7AX", "3A", "5A/5AX", "5AB Fusion", "5B/5BX", "1A", "2B"]);
+    expect(kit.steps.map((s) => s.label)).toEqual(["7A/7AX", "3A", "5A/5AX", "5AB Fusion", "5B/5BX", "1A", "2B", "ROCK/2BX"]);
     const fusion = kit.steps.find((s) => s.label === "5AB Fusion")!;
     expect(fusion.modes).toHaveLength(1);
     expect(fusion.product.slug).toBe("5ab-fusion-rimshot-drumsticks-hickory");
@@ -107,11 +107,18 @@ describe("brand sizing pages", () => {
     }
   });
 
-  it("leaves ROCK and the New Era shirt in the catalog and off the brand pages", () => {
+  it("ends the kit scale on ROCK/2BX, the heaviest, drawn from its own spec", () => {
+    const kit = page("rimshot").sections.find((s) => s.id === "kit")!;
+    const rock = kit.steps[kit.steps.length - 1];
+    expect(rock.product.slug).toBe("rock-2bx-rimshot-drumsticks-hickory");
+    expect(rock.modes[0].variant.title).toBe("ROCK");
+    expect(rock.modes[0].borrowed).toBe(false);
+    expect(rock.modes[0].spec?.weight).toBe(70);
+  });
+
+  it("leaves the New Era shirt in the catalog and off the brand pages", () => {
     const shown = (["rimshot", "jaguar", "volksticks"] as const).flatMap((id) => slugs(page(id)));
-    expect(shown).not.toContain("rock-2bx-rimshot-drumsticks-hickory");
     expect(shown).not.toContain("new-era-shirt");
-    expect(products.some((p) => p.slug === "rock-2bx-rimshot-drumsticks-hickory")).toBe(true);
     expect(products.some((p) => p.slug === "new-era-shirt" && p.line === "merch")).toBe(true);
   });
 
