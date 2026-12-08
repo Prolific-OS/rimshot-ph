@@ -40,6 +40,7 @@
   html {
     background: var(--bg);
     -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
     scroll-padding-top: calc(var(--header-h) + 12px);
     -webkit-text-size-adjust: 100%;
   }
@@ -97,6 +98,15 @@
   }
   .sec {
     position: relative;
+  }
+
+  /* After the DrumFest band was removed, Artists and Stores sit next to each
+     other. Tighten the join so the empty black band does not read as a missing section. */
+  #artists.sec {
+    padding-bottom: clamp(28px, 3vw, 40px);
+  }
+  #stores.sec {
+    padding-top: clamp(32px, 3.5vw, 48px);
   }
 
   /* section head: label, title, then the supporting line under it */
