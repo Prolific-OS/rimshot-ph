@@ -105,28 +105,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* type moment over a DrumFest photograph */}
-      <section aria-labelledby="fresh-title" className="relative isolate flex min-h-[78svh] items-end overflow-hidden lg:min-h-[100svh]">
-        <Image
-          src="/media/img/drumfest-sticks-2.webp"
-          alt="Rimshot sticks laid out on blue cloth at DrumFest"
-          fill
-          sizes="100vw"
-          className="-z-10 object-cover"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0b0b0b] via-[rgb(11_11_11/0.35)] to-[rgb(11_11_11/0.15)]" />
-        <div className="wrap sec-y !pt-40">
-          <h2 id="fresh-title" className="display text-[clamp(64px,13vw,220px)] leading-[0.86]">
-            Freshly made
-            <br />
-            in the Philippines
-          </h2>
-          <p className="lede mt-8">
-            Seen at DrumFest and on OPM stages, and stocked in {storeCount} music stores from Quezon City to Davao.
-          </p>
-        </div>
-      </section>
-
       {/* where to buy */}
       <section id="stores" aria-labelledby="stores-title" className="sec">
         <div className="wrap">
