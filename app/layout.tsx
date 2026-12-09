@@ -39,7 +39,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${label.variable}`}>
+    // data-scroll-behavior tells Next to switch smooth scrolling off while it changes pages,
+    // so a new page starts at the top instead of gliding up from where the last one was
+    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable} ${label.variable}`}>
       <body>
         <a className="skip" href="#main">
           Skip to content
